@@ -66,7 +66,6 @@ export default function SettingsPage() {
   
   // Notifications — persisted in localStorage
   const [notificationSettings, setNotificationSettings] = useState({
-    priceAlerts: true,
     portfolioUpdates: true,
   });
 
@@ -353,14 +352,6 @@ export default function SettingsPage() {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between">
-                <p className="text-sm">Alertas de preço</p>
-                <Switch 
-                  checked={notificationSettings.priceAlerts}
-                  onCheckedChange={(c) => { const next = {...notificationSettings, priceAlerts: c}; setNotificationSettings(next); localStorage.setItem('converge-notification-prefs', JSON.stringify(next)); }}
-                />
-              </div>
-              <div className="h-px bg-border" />
               <div className="flex items-center justify-between">
                 <p className="text-sm">Atualizações do portfolio</p>
                 <Switch 

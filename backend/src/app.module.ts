@@ -10,7 +10,6 @@ import { ExchangesCoreModule } from './exchanges/exchanges-core.module';
 import { ExchangesModule } from './exchanges/exchanges.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { TradesModule } from './trades/trades.module';
-import { AlertsModule } from './alerts/alerts.module';
 import { FeedModule } from './feed/feed.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { FollowModule } from './follow/follow.module';
@@ -50,7 +49,6 @@ class HealthController {
     ExchangesModule,
     PortfolioModule,
     TradesModule,
-    AlertsModule,
     FeedModule,
     LeaderboardModule,
     FollowModule,

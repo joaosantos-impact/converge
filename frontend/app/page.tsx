@@ -644,7 +644,7 @@ export default function LandingPage() {
               {[
                 { num: '01', title: 'Cria a tua conta', desc: 'Registo gratuito em segundos. Apenas email e password. Sem burocracia.', delay: 0 },
                 { num: '02', title: 'Liga as tuas exchanges', desc: 'Adiciona API keys read-only. Encriptação AES-256. Suporte para 15+ plataformas.', delay: 0.1 },
-                { num: '03', title: 'Acompanha tudo', desc: 'Portfolio agregado, impostos automáticos, alertas de preço. Tudo num dashboard.', delay: 0.2 },
+                { num: '03', title: 'Acompanha tudo', desc: 'Portfolio agregado, impostos automáticos e estatísticas. Tudo num dashboard.', delay: 0.2 },
               ].map((step) => (
                 <Reveal key={step.num} delay={step.delay} className="text-center">
                   {/* Number circle */}
@@ -747,7 +747,6 @@ export default function LandingPage() {
                 'Exchanges ilimitadas',
                 'Portfolio em tempo real',
                 'Relatório de impostos PT',
-                'Alertas de preço',
                 'DCA Calculator',
                 'Feed social',
                 'Exportação CSV & PDF',

@@ -25,7 +25,6 @@ Converge is a full-stack cryptocurrency portfolio aggregator that connects multi
 - **Leaderboard** - User rankings based on performance
 - **Tax Compliance** - Portugal-focused IRS reporting with CSV/PDF export
 - **DCA Calculator** - Dollar-cost averaging simulator
-- **Price Alerts** - Configurable price movement notifications
 - **Security** - AES-256-GCM encryption for API keys, 2FA support, rate limiting
 - **Admin Panel** - Blog management, reviews, user oversight
 
@@ -87,7 +86,7 @@ Key models managed by Prisma:
 - **Post / PostLike / PostComment** - Social feed
 - **Follow** - User relationships
 - **BlogPost / Review** - Content management
-- **PriceAlert** - Price alert configurations
+- **PriceAlert** - Legacy table (price alerts were removed from the product; kept to avoid a schema migration)
 
 ## Setup
 

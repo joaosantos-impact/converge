@@ -106,17 +106,6 @@ class NotificationService {
     }
   }
 
-  // Price alert notification
-  async showPriceAlert(asset: string, condition: 'above' | 'below', price: number): Promise<void> {
-    const direction = condition === 'above' ? 'acima' : 'abaixo';
-    await this.show({
-      title: `Alerta de Preço: ${asset}`,
-      body: `${asset} está ${direction} de $${price.toLocaleString()}`,
-      url: '/alerts',
-      tag: `price-alert-${asset}`,
-    });
-  }
-
   // Portfolio update notification
   async showPortfolioUpdate(change: number, changePercent: number): Promise<void> {
     const direction = change >= 0 ? 'subiu' : 'desceu';
@@ -177,7 +166,6 @@ export function useNotifications() {
     isDenied,
     requestPermission,
     showNotification,
-    showPriceAlert: notificationService.showPriceAlert.bind(notificationService),
     showPortfolioUpdate: notificationService.showPortfolioUpdate.bind(notificationService),
     showSyncComplete: notificationService.showSyncComplete.bind(notificationService),
   };
