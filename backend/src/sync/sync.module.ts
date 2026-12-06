@@ -14,7 +14,17 @@ import { SYNC_QUEUE_SERVICE } from './sync.constants';
 
 @Module({})
 export class SyncModule {
+  /**
+   * Cached so every `SyncModule.forRoot()` call returns the SAME object. Nest 11 identifies
+   * dynamic modules by reference: two different objects = two module instances, which
+   * duplicated SyncController routes and — worse — SyncCronService (cron ran twice per tick,
+   * each instance with its own `isRunning` lock).
+   */
+  private static instance?: DynamicModule;
+
   static forRoot(): DynamicModule {
+    if (SyncModule.instance) return SyncModule.instance;
+
     const redisUrl = process.env.REDIS_URL;
     const useQueue = !!redisUrl;
 
@@ -69,12 +79,13 @@ export class SyncModule {
       );
     }
 
-    return {
+    SyncModule.instance = {
       module: SyncModule,
       imports,
       controllers: [SyncController],
       providers,
       exports: [SyncService, SYNC_QUEUE_SERVICE],
     };
+    return SyncModule.instance;
   }
 }

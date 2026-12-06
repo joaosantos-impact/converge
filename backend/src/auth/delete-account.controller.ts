@@ -59,7 +59,7 @@ export class DeleteAccountController {
 
         // Finally delete the user
         await tx.user.delete({ where: { id: userId } });
-      });
+      }, { timeout: 30000 }); // default 5s is too short for users with many trades on Neon
 
       return { success: true };
     } catch (error) {
