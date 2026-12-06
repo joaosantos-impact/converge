@@ -121,7 +121,6 @@ model ExchangeAccount {
 
   balances    Balance[]
   trades      Trade[]
-  alerts      PriceAlert[]
 
   @@index([userId])
   @@index([userId, isActive])
@@ -184,28 +183,6 @@ model DelistedSymbol {
 
   @@unique([exchange, symbol, marketType])
   @@index([exchange])
-}
-
-// Price alerts
-model PriceAlert {
-  id                String          @id @default(cuid())
-  exchangeAccountId String
-  exchangeAccount   ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
-
-  symbol            String
-  condition         String
-  targetPrice       Float
-
-  isActive          Boolean         @default(true)
-  isTriggered       Boolean         @default(false)
-  triggeredAt       DateTime?
-
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-
-  @@index([exchangeAccountId])
-  @@index([symbol])
-  @@index([isActive, isTriggered])
 }
 
 // Portfolio snapshots (daily aggregation)

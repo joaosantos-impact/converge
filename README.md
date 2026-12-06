@@ -86,7 +86,6 @@ Key models managed by Prisma:
 - **Post / PostLike / PostComment** - Social feed
 - **Follow** - User relationships
 - **BlogPost / Review** - Content management
-- **PriceAlert** - Legacy table (price alerts were removed from the product; kept to avoid a schema migration)
 
 ## Setup
 

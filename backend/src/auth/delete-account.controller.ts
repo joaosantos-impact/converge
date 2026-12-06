@@ -35,9 +35,6 @@ export class DeleteAccountController {
         });
 
         // Delete portfolio data
-        await tx.priceAlert.deleteMany({
-          where: { exchangeAccount: { userId } },
-        });
         await tx.trade.deleteMany({
           where: { exchangeAccount: { userId } },
         });
