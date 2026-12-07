@@ -40,6 +40,7 @@ function LiquidityBody({ data }: { data: LiquidityDashboard }) {
           <>
             <span>Risco de liquidez</span>
             <RiskInline value={data.value} className="text-lg" />
+            <LiquidityRiskTip data={data} />
             {data.asOf && <span className="text-xs font-normal text-muted-foreground">· dados até {formatDay(data.asOf, { month: 'short', year: 'numeric' })}</span>}
           </>
         }
@@ -66,6 +67,39 @@ function LiquidityBody({ data }: { data: LiquidityDashboard }) {
   );
 }
 
+const weight = (w: number) => w.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** How the factor is built, with today's weights and value. */
+function LiquidityRiskTip({ data }: { data: LiquidityDashboard }) {
+  const pct = data.value === null ? null : Math.round(data.value * 100);
+  return (
+    <InfoTip label="Como se calcula o risco de liquidez">
+      <p className="font-medium">Como se calcula</p>
+      <ol className="list-decimal space-y-1.5 pl-4">
+        <li>Juntamos cinco medidas de quanto dinheiro há a circular nos EUA. Cada uma é posta na mesma escala e virada de forma a que mais aperto dê um valor mais alto.</li>
+        <li>
+          As cinco são somadas num único número, com mais peso para as que andam mais juntas:
+          <ul className="mt-1 space-y-0.5 font-medium tabular-nums">
+            {data.loadings.map((l, k) => (
+              <li key={l.id}>
+                {k > 0 ? '+ ' : ''}
+                {weight(l.weight)} × {l.label.replace(/ \(.*\)$/, '')}
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>Esse número é suavizado com a média dos últimos 6 meses e comparado com todos os meses desde 2003.</li>
+      </ol>
+      {pct !== null && (
+        <p className="font-medium">
+          Hoje: {formatValue(data.value, 'risk')}, ou seja, a liquidez está mais apertada do que em {pct}% dos meses desde 2003.
+        </p>
+      )}
+      <InfoNote>Os pesos de cada medida estão na barra lateral.</InfoNote>
+    </InfoTip>
+  );
+}
+
 function Loadings({ loadings }: { loadings: LiquidityDashboard['loadings'] }) {
   const max = Math.max(...loadings.map((l) => Math.abs(l.weight)), 0.01);
   return (
@@ -81,7 +115,7 @@ function Loadings({ loadings }: { loadings: LiquidityDashboard['loadings'] }) {
                 </InfoTip>
               )}
             </span>
-            <span className="text-sm font-medium tabular-nums">{formatValue(l.weight, 'num')}</span>
+            <span className="text-sm font-medium tabular-nums">{weight(l.weight)}</span>
           </div>
           <div className="h-1.5 rounded-full bg-muted">
             <div className="h-1.5 rounded-full bg-primary/70" style={{ width: `${(Math.abs(l.weight) / max) * 100}%` }} />

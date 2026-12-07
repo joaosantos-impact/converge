@@ -39,6 +39,7 @@ function RecessionBody({ data }: { data: RecessionDashboard }) {
             <>
               <span>Risco agregado</span>
               <RiskInline value={data.summary} className="text-lg" />
+              <RecessionRiskTip data={data} />
               {data.asOf && <span className="text-xs font-normal text-muted-foreground">· dados até {formatDay(data.asOf, { month: 'short', year: 'numeric' })}</span>}
             </>
           }
@@ -75,6 +76,43 @@ function IndicatorName({ title, about }: { title: string; about: string }) {
         </InfoTip>
       )}
     </span>
+  );
+}
+
+/** How the aggregate is built, with today's numbers. */
+function RecessionRiskTip({ data }: { data: RecessionDashboard }) {
+  const r = (v: number | null) => formatValue(v, 'risk');
+  const n = (v: number) => formatValue(v, 'num');
+  const cats = data.categories.filter((c) => c.value !== null);
+  const total = cats.reduce((sum, c) => sum + c.weight, 0);
+  const count = (id: string) => data.indicators.filter((i) => i.category === id).length;
+  return (
+    <InfoTip label="Como se calcula o risco de recessão">
+      <p className="font-medium">Como se calcula</p>
+      <ol className="list-decimal space-y-1.5 pl-4">
+        <li>Para cada indicador, vemos se o valor de hoje se parece mais com os valores que teve durante as recessões ou fora delas, desde 1947. Daí sai uma nota de 0 (nada parecido com uma recessão) a 1 (muito parecido).</li>
+        <li>
+          Cada categoria é a média dos seus indicadores:
+          <ul className="mt-1 space-y-0.5">
+            {data.categories.map((c) => (
+              <li key={c.id} className="flex justify-between gap-4 tabular-nums">
+                <span>
+                  {c.label} <span className="text-muted-foreground">· {count(c.id)} {count(c.id) === 1 ? 'indicador' : 'indicadores'}</span>
+                </span>
+                <span className="font-medium">{r(c.value)}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          O risco agregado é a média das categorias, mas as taxas de juro contam só {n(data.categories.find((c) => c.id === 'rates')?.weight ?? 0.2)}:
+          <div className="mt-1 font-medium tabular-nums">
+            ({cats.map((c) => (c.weight === 1 ? r(c.value) : `${n(c.weight)} × ${r(c.value)}`)).join(' + ')}) ÷ {n(total)} ≈ {r(data.summary)}
+          </div>
+        </li>
+      </ol>
+      <InfoNote>Os spreads de crédito ficam de fora. No gráfico, liga as linhas de cada categoria na legenda para as comparar com o agregado.</InfoNote>
+    </InfoTip>
   );
 }
 

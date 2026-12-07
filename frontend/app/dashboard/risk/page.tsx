@@ -27,6 +27,7 @@ export default function RiskSummaryPage() {
             <>
               <span>Risco agregado</span>
               <RiskInline value={data.summary} className="text-lg" />
+              <AggregateRiskTip data={data} />
               {data.asOf && <span className="text-xs font-normal text-muted-foreground">· dados até {formatDay(data.asOf)}</span>}
             </>
           }
@@ -40,6 +41,42 @@ export default function RiskSummaryPage() {
         </SidePanel>
       </div>
     </>
+  );
+}
+
+/** How the aggregate is built, with today's numbers. */
+function AggregateRiskTip({ data }: { data: RiskDashboard }) {
+  const r = (v: number | null) => formatValue(v, 'risk');
+  const cats = data.categories.filter((c) => c.value !== null);
+  const counted = (id: RiskCategory) => data.indicators.filter((i) => i.category === id && i.weight > 0).length;
+  return (
+    <InfoTip label="Como se calcula o risco agregado">
+      <p className="font-medium">Como se calcula</p>
+      <ol className="list-decimal space-y-1.5 pl-4">
+        <li>Cada indicador dá uma nota de 0 a 1: 0 quando está como nos fundos dos ciclos anteriores, 1 quando está como nos topos.</li>
+        <li>
+          Cada categoria é a média dos seus indicadores:
+          <ul className="mt-1 space-y-0.5">
+            {data.categories.map((c) => (
+              <li key={c.id} className="flex justify-between gap-4 tabular-nums">
+                <span>
+                  {c.label} <span className="text-muted-foreground">· {counted(c.id)} {counted(c.id) === 1 ? 'indicador' : 'indicadores'}</span>
+                </span>
+                <span className="font-medium">{r(c.value)}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          O risco agregado é a média das categorias:
+          <div className="mt-1 font-medium tabular-nums">
+            ({cats.map((c) => r(c.value)).join(' + ')}) ÷ {cats.length} ≈ {r(data.summary)}
+          </div>
+        </li>
+      </ol>
+      <InfoNote>Os indicadores a cinzento não contam para a média. Antes de 2018 não há dados sociais e a média usa só o preço e o on-chain.</InfoNote>
+      <InfoNote>No gráfico, liga as linhas de cada categoria na legenda para as comparar com o agregado.</InfoNote>
+    </InfoTip>
   );
 }
 

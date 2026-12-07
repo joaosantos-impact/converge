@@ -1,4 +1,4 @@
-import { ChartLine, Droplets, Gauge, Link2, Settings, TrendingDown, Wallet, type LucideIcon } from 'lucide-react';
+import { Droplets, LayoutGrid, Gauge, Link2, Settings, TrendingDown, Wallet, type LucideIcon } from 'lucide-react';
 
 /** The app's pages, shared by the sidebar, the command menu and the keyboard shortcuts. */
 export interface NavItem {
@@ -19,12 +19,14 @@ export const MARKET_NAV: NavItem[] = [
   { title: 'Risco crypto', href: '/dashboard/risk', icon: Gauge, description: 'Risco agregado do mercado crypto', key: 'r' },
   { title: 'Risco de recessão', href: '/dashboard/recession', icon: TrendingDown, description: 'Probabilidade de recessão nos EUA', key: 'c' },
   { title: 'Liquidez', href: '/dashboard/liquidity', icon: Droplets, description: 'Risco de liquidez macro', key: 'l' },
-  { title: 'Métricas', href: '/dashboard/metrics', icon: ChartLine, description: 'Preço, on-chain, macro e TradFi', key: 'm' },
 ];
+
+/** The metrics overview (search and every group); each group has its own sidebar entry (lib/metric-groups.ts). */
+export const METRICS_NAV: NavItem = { title: 'Visão geral', href: '/dashboard/metrics', icon: LayoutGrid, description: 'Procurar métricas de preço, on-chain, macro e TradFi', key: 'm' };
 
 export const SETTINGS_NAV: NavItem = { title: 'Definições', href: '/dashboard/settings', icon: Settings, key: 'd' };
 
-export const ALL_NAV: NavItem[] = [...MAIN_NAV, ...MARKET_NAV, SETTINGS_NAV];
+export const ALL_NAV: NavItem[] = [...MAIN_NAV, ...MARKET_NAV, { ...METRICS_NAV, title: 'Métricas' }, SETTINGS_NAV];
 
 /** Events other components send to open the command menu or the shortcuts list. */
 export const OPEN_COMMAND_MENU = 'converge:open-command-menu';
