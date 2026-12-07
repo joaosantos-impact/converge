@@ -221,6 +221,12 @@
 }
 .animate-scroll-bounce { animation: scroll-bounce 2s ease-in-out infinite; }
 
+/* Landing exchange strip: the list is rendered twice, so -50% loops seamlessly. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-slow-reverse,
