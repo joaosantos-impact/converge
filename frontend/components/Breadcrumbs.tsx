@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Fragment, useMemo } from 'react';
 import { useMetricsCatalog } from '@/lib/metrics';
+import { groupBySlug, groupHref, groupOfMetric } from '@/lib/metric-groups';
 
 // ── Map each route segment to its label ──
 const ROUTE_LABELS: Record<string, string> = {
@@ -58,13 +59,21 @@ export function Breadcrumbs() {
     // Start with the section name (non-linkable — it's just a category)
     const sectionLabel = section?.label || 'Principal';
 
+    // Metric pages: Métricas › group › metric (the "grupo" segment is only a route prefix).
+    if (firstSegment === 'metrics' && parts.length > 2) {
+      const group = parts[2] === 'grupo' ? groupBySlug(parts[3] ?? '') : groupOfMetric(parts[2]);
+      items.push({ label: 'Métricas', href: '/dashboard/metrics', isLast: false });
+      if (group) items.push({ label: group.label, href: groupHref(group), isLast: parts[2] === 'grupo' });
+      if (parts[2] !== 'grupo') items.push({ label: metricTitles.get(parts[2]) ?? decodeURIComponent(parts[2]), href: pathname, isLast: true });
+      return { sectionLabel, items };
+    }
+
     // Add each route segment after "dashboard"
     for (let i = 1; i < parts.length; i++) {
       const segment = parts[i];
       const href = '/' + parts.slice(0, i + 1).join('/');
       const pretty = decodeURIComponent(segment).replace(/-/g, ' ');
-      const metricTitle = parts[i - 1] === 'metrics' ? metricTitles.get(segment) : undefined;
-      const label = metricTitle ?? ROUTE_LABELS[segment] ?? pretty.charAt(0).toUpperCase() + pretty.slice(1);
+      const label = ROUTE_LABELS[segment] ?? pretty.charAt(0).toUpperCase() + pretty.slice(1);
       items.push({ label, href, isLast: i === parts.length - 1 });
     }
 

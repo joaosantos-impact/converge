@@ -33,11 +33,24 @@ import { useSession, signOut } from "@/lib/auth-client";
 import { initialsOf, useHydrated } from "@/lib/use-hydrated";
 import { Settings, LogOut } from "lucide-react";
 import { Kbd } from "@/components/ui/kbd";
-import { MAIN_NAV, MARKET_NAV, type NavItem } from "@/lib/navigation";
+import { MAIN_NAV, MARKET_NAV, METRICS_NAV, type NavItem } from "@/lib/navigation";
+import { groupHref, groupOfMetric, METRIC_GROUPS, type MetricGroup } from "@/lib/metric-groups";
 import { usePrefetchOnIntent } from "@/lib/prefetch";
 
 const mainNav = MAIN_NAV;
 const marketNav = MARKET_NAV;
+
+/** Keep the active group visible when the sidebar has to scroll (the list is long). */
+function scrollIntoViewOnce(el: HTMLElement | null) {
+  el?.scrollIntoView({ block: 'nearest' });
+}
+
+/** A metric group is active on its own page and on any metric of its own. */
+function groupActive(pathname: string, g: MetricGroup): boolean {
+  if (pathname.startsWith(groupHref(g))) return true;
+  const m = /^\/dashboard\/metrics\/([^/]+)$/.exec(pathname);
+  return !!m && m[1] !== 'grupo' && groupOfMetric(m[1]) === g;
+}
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -102,7 +115,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-2">
-        <SidebarGroup>
+        <SidebarGroup className="py-1">
           <SidebarGroupLabel className="text-[9px] text-muted-foreground uppercase tracking-widest px-2 mb-0.5">
             Principal
           </SidebarGroupLabel>
@@ -111,7 +124,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
+        <SidebarGroup className="py-1">
           <SidebarGroupLabel className="text-[9px] text-muted-foreground uppercase tracking-widest px-2 mb-0.5">
             Mercado
           </SidebarGroupLabel>
@@ -120,6 +133,50 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel asChild className="text-[9px] text-muted-foreground uppercase tracking-widest px-2 mb-0.5">
+            <Link
+              href={METRICS_NAV.href}
+              replace={isMobile}
+              onClick={closeSidebarIfMobile}
+              {...intent(METRICS_NAV.href)}
+              aria-current={pathname === METRICS_NAV.href ? 'page' : undefined}
+              title="Todas as métricas e pesquisa"
+              className={`transition-colors hover:text-foreground ${pathname === METRICS_NAV.href ? 'text-foreground' : ''}`}
+            >
+              Métricas
+            </Link>
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-0.5">
+              {METRIC_GROUPS.map((g, i) => {
+                const isActive = groupActive(pathname, g);
+                const href = groupHref(g);
+                return (
+                  <SidebarMenuItem key={g.slug} className={i > 0 && g.universe !== METRIC_GROUPS[i - 1].universe ? 'mt-1.5' : undefined}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      className="h-8 px-2.5 transition-colors hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium md:h-7"
+                    >
+                      <Link
+                        ref={isActive ? scrollIntoViewOnce : undefined}
+                        href={href}
+                        replace={isMobile}
+                        onClick={closeSidebarIfMobile}
+                        {...intent(href)}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <g.icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="flex-1 truncate text-xs">{g.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="space-y-0.5 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))]">
