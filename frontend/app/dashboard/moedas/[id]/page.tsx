@@ -10,7 +10,10 @@ import { PageInfo } from '@/components/layout/page-info';
 import { InfoNote, InfoTip } from '@/components/ui/info-tip';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CoinIcon } from '@/components/coins/CoinIcon';
-import { changeTone, formatChange, formatSupply, useCoin, useMoney, type CoinDetail, type CoinMarket } from '@/lib/coins';
+import { LiveBadge } from '@/components/coins/LiveBadge';
+import { TickingPrice } from '@/components/coins/CoinTable';
+import { changeTone, formatChange, formatSupply, useCoin, useMoney, withLive, type CoinDetail, type CoinMarket, type Tick } from '@/lib/coins';
+import { useLiveTickers } from '@/lib/live-tickers';
 import type { TimeChart } from '@/lib/metrics';
 
 /** A log scale once the price has moved more than this many times (early years would be flat otherwise). */
@@ -36,12 +39,16 @@ export default function CoinPage() {
   );
 }
 
+const symbolsOf = (coin: CoinMarket) => [coin.symbol];
+
 function CoinBody({ data }: { data: CoinDetail }) {
-  const { coin } = data;
+  const symbols = useMemo(() => symbolsOf(data.coin), [data.coin]);
+  const { tickers, live } = useLiveTickers(symbols);
+  const coin = withLive(data.coin, tickers.get(data.coin.symbol));
   const chart = useMemo(() => priceChart(data), [data]);
   return (
     <>
-      <CoinHeader coin={coin} />
+      <CoinHeader coin={coin} live={live && tickers.has(data.coin.symbol)} />
       <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <ChartCard title="Preço">
           {chart ? <ChartView chart={chart} chartKey={`coin-${coin.id}`} height="fill" /> : <p className="py-16 text-center text-sm text-muted-foreground">Sem histórico de preços.</p>}
@@ -69,7 +76,7 @@ function priceChart({ coin, history }: CoinDetail): TimeChart | null {
   };
 }
 
-function CoinHeader({ coin }: { coin: CoinMarket }) {
+function CoinHeader({ coin, live }: { coin: CoinMarket & { tick: Tick }; live: boolean }) {
   const money = useMoney();
   const changes: [string, number | null][] = [
     ['1h', coin.change1h],
@@ -88,8 +95,9 @@ function CoinHeader({ coin }: { coin: CoinMarket }) {
             {coin.rank && <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">#{coin.rank}</span>}
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-semibold tabular-nums">{money(coin.price)}</span>
+            <TickingPrice value={money(coin.price)} tick={coin.tick} className="text-2xl font-semibold tabular-nums" />
             <span className={`text-sm font-medium tabular-nums ${changeTone(coin.change24h)}`}>{formatChange(coin.change24h)} <span className="font-normal text-muted-foreground">24h</span></span>
+            {live && <LiveBadge live />}
           </div>
         </div>
       </div>

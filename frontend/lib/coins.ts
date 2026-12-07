@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useCurrency } from '@/app/providers';
 import { formatValue, getJson } from './metrics';
+import type { LiveTicker } from './live-tickers';
 
 /** One coin of the market table (amounts in US dollars, changes in %). */
 export interface CoinMarket {
@@ -63,6 +64,27 @@ export function useCoin(id: string) {
     staleTime: 2 * REFRESH_MS,
     refetchInterval: 5 * REFRESH_MS,
   });
+}
+
+/** A live price is used only when it is near the provider's (same coin, not a namesake on the exchange). */
+const LIVE_TOLERANCE = 0.1;
+
+export type Tick = 'up' | 'down' | null;
+
+/** The coin with the exchange's live price, 24h change and range, and its market cap moved with the price. */
+export function withLive(c: CoinMarket, t: LiveTicker | undefined): CoinMarket & { tick: Tick } {
+  if (!t || !c.price || !(t.price > 0) || Math.abs(t.price / c.price - 1) > LIVE_TOLERANCE) return { ...c, tick: null };
+  const scale = t.price / c.price;
+  return {
+    ...c,
+    price: t.price,
+    change24h: t.open24h > 0 ? (t.price / t.open24h - 1) * 100 : c.change24h,
+    high24h: t.high24h,
+    low24h: t.low24h,
+    marketCap: c.marketCap === null ? null : c.marketCap * scale,
+    fdv: c.fdv === null ? null : c.fdv * scale,
+    tick: t.price > t.prev ? 'up' : t.price < t.prev ? 'down' : null,
+  };
 }
 
 /** The name of the coin open on the page (null elsewhere), from the page's own query. */

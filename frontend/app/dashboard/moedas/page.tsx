@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { PageInfo } from '@/components/layout/page-info';
 import { InfoNote } from '@/components/ui/info-tip';
 import { CoinTable, CoinTableSkeleton } from '@/components/coins/CoinTable';
-import { COIN_PAGES, useCoins } from '@/lib/coins';
+import { COIN_PAGES, useCoins, withLive } from '@/lib/coins';
+import { useLiveTickers } from '@/lib/live-tickers';
+import { LiveBadge } from '@/components/coins/LiveBadge';
 
 const PER_PAGE = 100;
 
@@ -15,20 +17,30 @@ export default function CoinsPage() {
   const [q, setQ] = useState('');
   const { data, isLoading, isPlaceholderData, error, refetch } = useCoins(page);
 
+  const symbols = useMemo(() => (data ?? []).map((c) => c.symbol), [data]);
+  const { tickers, live } = useLiveTickers(symbols);
+
   const coins = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return needle ? (data ?? []).filter((c) => c.name.toLowerCase().includes(needle) || c.symbol.toLowerCase().includes(needle)) : (data ?? []);
-  }, [data, q]);
+    const all = (data ?? []).map((c) => withLive(c, tickers.get(c.symbol)));
+    return needle ? all.filter((c) => c.name.toLowerCase().includes(needle) || c.symbol.toLowerCase().includes(needle)) : all;
+  }, [data, q, tickers]);
 
   return (
     <div className="space-y-4">
       <PageInfo>
         <p>As maiores criptomoedas por capitalização de mercado, com o preço e a variação na última hora, no último dia e na última semana. Carrega numa moeda para ver o gráfico.</p>
-        <InfoNote>Dados da CoinGecko, atualizados a cada minuto. Informação de mercado, não aconselhamento financeiro.</InfoNote>
+        <InfoNote>
+          Preço e variação de 24h ao vivo da Binance, segundo a segundo, para as moedas que lá são negociadas. O resto (1h, 7d, volume, oferta) vem da CoinGecko e
+          atualiza a cada minuto. Informação de mercado, não aconselhamento financeiro.
+        </InfoNote>
       </PageInfo>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar moeda (ex.: Solana, ETH)" className="h-9 w-full max-w-xs" aria-label="Procurar moeda" />
+        <div className="flex w-full max-w-md items-center gap-4">
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar moeda (ex.: Solana, ETH)" className="h-9 w-full max-w-xs" aria-label="Procurar moeda" />
+          <LiveBadge live={live} />
+        </div>
         <Pager page={page} onChange={setPage} busy={isPlaceholderData} />
       </div>
 

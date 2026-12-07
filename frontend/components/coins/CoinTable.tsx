@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { InfoTip } from '@/components/ui/info-tip';
 import { Skeleton } from '@/components/ui/skeleton';
-import { changeTone, formatChange, formatSupply, useMoney, type CoinMarket } from '@/lib/coins';
+import { changeTone, formatChange, formatSupply, useMoney, type CoinMarket, type Tick } from '@/lib/coins';
 import { usePrefetchOnIntent } from '@/lib/prefetch';
 import { CoinIcon } from './CoinIcon';
 import { Sparkline } from './Sparkline';
@@ -34,7 +34,7 @@ const COLUMNS: Column[] = [
 
 const value = (c: CoinMarket, key: SortKey): number | string => (key === 'name' ? c.name.toLowerCase() : (c[key] ?? -Infinity));
 
-function useSorted(coins: CoinMarket[]) {
+function useSorted(coins: Row[]) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: false });
   const sorted = useMemo(() => {
     const dir = sort.desc ? -1 : 1;
@@ -49,7 +49,9 @@ function useSorted(coins: CoinMarket[]) {
   return { sorted, sort, toggle };
 }
 
-export function CoinTable({ coins }: { coins: CoinMarket[] }) {
+type Row = CoinMarket & { tick?: Tick };
+
+export function CoinTable({ coins }: { coins: Row[] }) {
   const { sorted, sort, toggle } = useSorted(coins);
   const money = useMoney();
   const intent = usePrefetchOnIntent();
@@ -90,7 +92,7 @@ export function CoinTable({ coins }: { coins: CoinMarket[] }) {
                   </Link>
                 </td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">
-                  {money(c.price)}
+                  <TickingPrice value={money(c.price)} tick={c.tick} />
                   {/* Phones have no room for the 24h column: the change goes under the price. */}
                   <div className={`text-xs font-normal sm:hidden ${changeTone(c.change24h)}`}>{formatChange(c.change24h)}</div>
                 </td>
@@ -109,6 +111,15 @@ export function CoinTable({ coins }: { coins: CoinMarket[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Remounts on every new price so the up/down wash plays again. */
+export function TickingPrice({ value, tick, className = '' }: { value: string; tick?: Tick; className?: string }) {
+  return (
+    <span key={value} className={`-mx-1 rounded-sm px-1 ${tick === 'up' ? 'tick-up' : tick === 'down' ? 'tick-down' : ''} ${className}`}>
+      {value}
+    </span>
   );
 }
 

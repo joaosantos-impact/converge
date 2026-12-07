@@ -350,3 +350,18 @@
 .blur-placeholder > img[data-loaded="false"] {
   opacity: 0;
 }
+
+/* A live price that just moved: a short green or red wash behind it. */
+@keyframes tick-up {
+  from { background-color: color-mix(in oklab, var(--gain) 28%, transparent); }
+  to { background-color: transparent; }
+}
+@keyframes tick-down {
+  from { background-color: color-mix(in oklab, var(--loss) 28%, transparent); }
+  to { background-color: transparent; }
+}
+.tick-up { animation: tick-up 1.2s ease-out; }
+.tick-down { animation: tick-down 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .tick-up, .tick-down { animation: none; }
+}
