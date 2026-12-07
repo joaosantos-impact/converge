@@ -1,787 +1,510 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import { useSession } from '@/lib/auth-client';
 import { ConvergeLogo } from '@/components/ConvergeLogo';
 
+/* ─────────────────────────  DATA  ───────────────────────── */
+
+const EXCHANGES = ['Binance', 'Coinbase', 'Kraken', 'Bybit', 'OKX', 'KuCoin', 'MEXC'];
+
+const SHOWCASE = [
+  { id: 'portfolio', label: 'Portfolio', src: '/landing/portfolio.webp', alt: 'Página do portfolio: valor total, alocação por ativo e histórico do valor' },
+  { id: 'risco', label: 'Risco', src: '/landing/risco.webp', alt: 'Dashboard de risco crypto: risco agregado ao longo do tempo e indicadores por categoria' },
+  { id: 'metricas', label: 'Métricas', src: '/landing/metricas.webp', alt: 'Página de métricas: cartões com um gráfico miniatura de cada métrica' },
+] as const;
+
+const PILLARS = [
+  { title: 'Um só portfolio', text: 'Liga as tuas exchanges e vê tudo somado por ativo: valor, alocação, P&L e o histórico do teu portfolio.' },
+  { title: 'O risco do mercado, de 0 a 1', text: 'Um número simples para cada moeda e para o mercado, a partir de indicadores de preço, on-chain e sociais.' },
+  { title: 'Mais de 300 métricas', text: 'On-chain, derivados, macro, inflação, emprego e fundamentais do S&P 500. Atualizadas todos os dias.' },
+  { title: 'Só leitura, sempre', text: 'Usamos API keys sem permissão de trading nem levantamentos. Nunca tocamos nos teus fundos.' },
+];
+
+const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
+  { icon: <IconLink />, title: 'Multi-exchange', text: `${EXCHANGES.slice(0, -1).join(', ')} e ${EXCHANGES.at(-1)}.` },
+  { icon: <IconSync />, title: 'Sync automático', text: 'Saldos e trades atualizados sozinhos, sem exportar ficheiros.' },
+  { icon: <IconChart />, title: 'P&L por ativo', text: 'Custo médio, ganho realizado e por realizar em cada moeda.' },
+  { icon: <IconGauge />, title: 'Risco por moeda', text: 'Onde está cada moeda no seu ciclo, com o histórico ao lado.' },
+  { icon: <IconGlobe />, title: 'Macro', text: 'Risco de recessão e de liquidez, juros e curva de rendimentos.' },
+  { icon: <IconShield />, title: 'Segurança', text: 'Chaves encriptadas com AES-256-GCM e 2FA na tua conta.' },
+];
+
+const PLAN = ['Exchanges ilimitadas', 'Portfolio em tempo real', 'P&L e trades por ativo', 'Sync automático', 'Risco e métricas de mercado'];
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/* ─────────────────────────  PAGE  ───────────────────────── */
+
+export default function LandingPage() {
+  const { data: session, isPending } = useSession();
+  const loggedIn = !isPending && !!session;
+  const cta = loggedIn ? { href: '/dashboard', label: 'Ir para o dashboard' } : { href: '/sign-up', label: 'Começar grátis' };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-clip bg-black text-white selection:bg-white/20">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black">
+          Saltar para o conteúdo
+        </a>
+        <Nav loggedIn={loggedIn} />
+        <main id="main-content">
+          <Hero cta={cta} />
+          <Showcase />
+          <Pillars />
+          <Features />
+          <Exchanges />
+          <Pricing cta={cta} />
+          <FinalCta cta={cta} />
+        </main>
+        <Footer />
+        <CookieConsent />
+      </div>
+    </MotionConfig>
+  );
+}
+
+/* ─────────────────────────  PIECES  ───────────────────────── */
+
+type Cta = { href: string; label: string };
+
+function Brand() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5" aria-label="Converge, página inicial">
+      <span className="flex size-8 items-center justify-center overflow-hidden rounded-lg bg-white">
+        <ConvergeLogo size={28} forceBlack />
+      </span>
+      <span className="font-brand text-[15px] font-semibold tracking-tight">Converge</span>
+    </Link>
+  );
+}
+
+function PrimaryButton({ cta, size = 'md' }: { cta: Cta; size?: 'md' | 'lg' }) {
+  const pad = size === 'lg' ? 'px-7 py-3.5 text-[15px]' : 'px-5 py-2 text-[13px]';
+  return (
+    <Link href={cta.href} className={`group inline-flex items-center gap-2 rounded-full bg-white font-medium text-black transition-all hover:bg-white/90 hover:shadow-[0_0_40px_-6px_rgba(255,255,255,0.55)] ${pad}`}>
+      {cta.label}
+      <IconArrow className="size-4 transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+function Nav({ loggedIn }: { loggedIn: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled ? 'border-b border-white/[0.06] bg-black/70 backdrop-blur-xl' : 'border-b border-transparent'}`}>
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6" aria-label="Principal">
+        <Brand />
+        <div className="hidden items-center gap-8 text-[13px] text-white/55 md:flex">
+          <a href="#produto" className="transition-colors hover:text-white">Produto</a>
+          <a href="#funcionalidades" className="transition-colors hover:text-white">Funcionalidades</a>
+          <a href="#precos" className="transition-colors hover:text-white">Preço</a>
+        </div>
+        <div className="flex items-center gap-4">
+          {!loggedIn && (
+            <Link href="/sign-in" className="hidden text-[13px] text-white/60 transition-colors hover:text-white sm:block">
+              Entrar
+            </Link>
+          )}
+          <PrimaryButton cta={loggedIn ? { href: '/dashboard', label: 'Dashboard' } : { href: '/sign-up', label: 'Começar' }} />
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+/** Big headline with the white → grey fade used across the page. */
+function GradientHeading({ as: Tag = 'h2', className = '', children }: { as?: 'h1' | 'h2'; className?: string; children: ReactNode }) {
+  return <Tag className={`font-display text-balance bg-gradient-to-b from-white via-white to-white/45 bg-clip-text font-medium tracking-[-0.035em] text-transparent ${className}`}>{children}</Tag>;
+}
+
+function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.22em] text-white/45">{children}</p>;
+}
+
+function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: EASE, delay }}>
+      {children}
+    </motion.div>
+  );
+}
+
+function Hero({ cta }: { cta: Cta }) {
+  const rise = (delay: number) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease: EASE, delay } });
+  return (
+    <section className="relative px-5 pb-14 pt-32 sm:px-6 md:pb-16 md:pt-36">
+      <HeroBackdrop />
+      <div className="relative mx-auto max-w-4xl text-center">
+        <motion.a {...rise(0)} href="#produto" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-white/65 transition-colors hover:border-white/20 hover:text-white">
+          <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" aria-hidden />
+          Portfolio, risco e métricas de mercado
+        </motion.a>
+        <motion.div {...rise(0.08)}>
+          <GradientHeading as="h1" className="text-[2.75rem] leading-[1.02] sm:text-6xl md:text-7xl lg:text-[5rem]">
+            O teu portfolio <br className="hidden md:block" />
+            e o mercado, <br className="hidden md:block" />
+            num só lugar.
+          </GradientHeading>
+        </motion.div>
+        <motion.p {...rise(0.18)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 md:text-lg">
+          Junta todas as tuas exchanges num só portfolio e lê o mercado com o risco de cada moeda e mais de 300 métricas, atualizadas todos os dias.
+        </motion.p>
+        <motion.div {...rise(0.28)} className="mt-10 flex flex-col items-center gap-4">
+          <PrimaryButton cta={cta} size="lg" />
+          <p className="text-xs text-white/40">Gratuito · Sem cartão de crédito · Só leitura</p>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function HeroBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden>
+      <div
+        className="absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse 60% 55% at 50% 0%, black 30%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 60% 55% at 50% 0%, black 30%, transparent 75%)',
+        }}
+      />
+      <div className="absolute left-1/2 top-[-18rem] h-[36rem] w-[60rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.09] blur-[120px]" />
+    </div>
+  );
+}
+
+function Showcase() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => setActive((i) => (i + 1) % SHOWCASE.length), 6000);
+    return () => clearInterval(t);
+  }, [paused]);
+  const shot = SHOWCASE[active];
+
+  return (
+    <section id="produto" className="relative scroll-mt-20 px-4 pb-8 sm:px-6 md:pb-12">
+      <Reveal className="relative mx-auto max-w-6xl">
+        <div className="pointer-events-none absolute inset-x-[8%] -bottom-10 top-1/3 rounded-full bg-white/[0.07] blur-[90px]" aria-hidden />
+        <div className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_40px_120px_-40px_rgba(0,0,0,1)] backdrop-blur-sm sm:p-2" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          <div className="flex items-center gap-3 px-2.5 pb-2 pt-1 sm:px-3 sm:pb-2.5">
+            <span className="hidden gap-1.5 sm:flex" aria-hidden>
+              {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-white/15" />)}
+            </span>
+            <ShowcaseTabs active={active} onSelect={(i) => { setActive(i); setPaused(true); }} />
+          </div>
+          <div className="relative aspect-[2880/1592] overflow-hidden rounded-xl border border-white/[0.06] bg-[#0a0a0a]" role="tabpanel" id="showcase-panel" aria-label={shot.label}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.div key={shot.id} className="absolute inset-0" initial={{ opacity: 0, scale: 1.01 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+                <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-top" priority={active === 0} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function ShowcaseTabs({ active, onSelect }: { active: number; onSelect: (i: number) => void }) {
+  return (
+    <LayoutGroup id="showcase">
+      <div className="mx-auto flex gap-1 rounded-full border border-white/[0.08] bg-black/40 p-1 sm:mx-0" role="tablist" aria-label="Partes do Converge">
+        {SHOWCASE.map((s, i) => (
+          <button key={s.id} type="button" role="tab" aria-selected={i === active} aria-controls="showcase-panel" onClick={() => onSelect(i)} className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${i === active ? 'text-black' : 'text-white/55 hover:text-white'}`}>
+            {i === active && <motion.span layoutId="showcase-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }} />}
+            <span className="relative">{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </LayoutGroup>
+  );
+}
+
+function Pillars() {
+  return (
+    <section className="px-5 py-24 sm:px-6 md:py-32">
+      <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
+        <Reveal className="md:sticky md:top-28 md:self-start">
+          <Eyebrow>Porquê o Converge</Eyebrow>
+          <GradientHeading className="text-4xl leading-[1.05] md:text-5xl">Menos separadores. Mais clareza.</GradientHeading>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/50">Deixa de saltar entre exchanges, folhas de cálculo e sites de gráficos.</p>
+        </Reveal>
+        <ol className="border-t border-white/10">
+          {PILLARS.map((p, i) => (
+            <Reveal key={p.title} delay={i * 0.06}>
+              <li className="group grid grid-cols-[3rem_minmax(0,1fr)] gap-4 border-b border-white/10 py-7 sm:grid-cols-[4.5rem_minmax(0,1fr)] md:py-9">
+                <span className="font-display text-sm tabular-nums text-white/30 transition-colors group-hover:text-white sm:text-base">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="text-lg font-medium tracking-tight md:text-xl">{p.title}</h3>
+                  <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-white/50">{p.text}</p>
+                </div>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  const left = FEATURES.slice(0, 3);
+  const right = FEATURES.slice(3);
+  return (
+    <section id="funcionalidades" className="scroll-mt-20 px-5 py-24 sm:px-6 md:py-32">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <Eyebrow>Funcionalidades</Eyebrow>
+        <GradientHeading className="text-4xl leading-[1.05] md:text-6xl">Tudo o que precisas para decidir.</GradientHeading>
+      </Reveal>
+      <div className="mx-auto mt-16 grid max-w-6xl items-center gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_20rem_minmax(0,1fr)] lg:gap-12">
+        <FeatureColumn items={left} align="right" />
+        <Orb />
+        <FeatureColumn items={right} align="left" offset={0.18} />
+      </div>
+    </section>
+  );
+}
+
+function FeatureColumn({ items, align, offset = 0 }: { items: typeof FEATURES; align: 'left' | 'right'; offset?: number }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:gap-10">
+      {items.map((f, i) => (
+        <Reveal key={f.title} delay={offset + i * 0.06}>
+          <li className={`rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 lg:border-0 lg:bg-transparent lg:p-0 ${align === 'right' ? 'lg:text-right' : ''}`}>
+            <span className={`mb-3 flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/80 ${align === 'right' ? 'lg:ml-auto' : ''}`}>{f.icon}</span>
+            <h3 className="text-[15px] font-medium">{f.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/50">{f.text}</p>
+          </li>
+        </Reveal>
+      ))}
+    </ul>
+  );
+}
+
+/** The centrepiece of the features: the logo floating in rings of light. */
+function Orb() {
+  return (
+    <div className="relative mx-auto order-first flex aspect-square w-56 items-center justify-center sm:w-64 lg:order-none lg:w-full" aria-hidden>
+      <div className="absolute inset-[12%] rounded-full bg-white/[0.08] blur-[60px]" />
+      {[0, 1, 2].map((i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full border border-white/[0.09]"
+          style={{ inset: `${i * 14}%` }}
+          animate={{ rotate: i % 2 ? -360 : 360 }}
+          transition={{ duration: 40 + i * 15, repeat: Infinity, ease: 'linear' }}
+        >
+          <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+        </motion.div>
+      ))}
+      <motion.div
+        className="relative flex size-24 items-center justify-center rounded-3xl border border-white/20 bg-gradient-to-b from-white to-white/80 shadow-[0_0_80px_-10px_rgba(255,255,255,0.6)] sm:size-28"
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <ConvergeLogo size={64} forceBlack />
+      </motion.div>
+    </div>
+  );
+}
+
+function Exchanges() {
+  const row = [...EXCHANGES, ...EXCHANGES];
+  return (
+    <section className="border-y border-white/[0.06] py-10" aria-label="Exchanges suportadas">
+      <p className="mb-6 text-center text-[11px] font-medium uppercase tracking-[0.22em] text-white/40">Funciona com</p>
+      <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_15%,black_85%,transparent)]">
+        <div className="flex w-max animate-[marquee_30s_linear_infinite] gap-14 pr-14 motion-reduce:animate-none">
+          {row.map((name, i) => (
+            <span key={`${name}-${i}`} className="font-display text-xl font-medium tracking-tight text-white/45 md:text-2xl" aria-hidden={i >= EXCHANGES.length}>
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pricing({ cta }: { cta: Cta }) {
+  return (
+    <section id="precos" className="scroll-mt-20 px-5 py-24 sm:px-6 md:py-32">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <Eyebrow>Preço</Eyebrow>
+        <GradientHeading className="text-4xl leading-[1.05] md:text-6xl">Grátis. Sem truques.</GradientHeading>
+        <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-white/50">O Converge é gratuito para uso pessoal, sem limites escondidos.</p>
+      </Reveal>
+      <Reveal delay={0.1} className="relative mx-auto mt-14 max-w-md">
+        <div className="pointer-events-none absolute inset-x-10 -top-6 h-24 rounded-full bg-white/[0.1] blur-[60px]" aria-hidden />
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-8 sm:p-10">
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" aria-hidden />
+          <p className="text-sm font-medium text-white/60">Pessoal</p>
+          <p className="font-display mt-3 flex items-baseline gap-2">
+            <span className="text-6xl font-medium tracking-tight">0€</span>
+            <span className="text-sm text-white/45">para sempre</span>
+          </p>
+          <ul className="mt-8 space-y-3">
+            {PLAN.map((f) => (
+              <li key={f} className="flex items-center gap-3 text-sm text-white/70">
+                <IconCheck />
+                {f}
+              </li>
+            ))}
+          </ul>
+          <Link href={cta.href} className="mt-10 block rounded-full bg-white px-6 py-3 text-center text-sm font-medium text-black transition-all hover:bg-white/90 hover:shadow-[0_0_40px_-6px_rgba(255,255,255,0.55)]">
+            {cta.label}
+          </Link>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function FinalCta({ cta }: { cta: Cta }) {
+  return (
+    <section className="relative overflow-hidden px-5 py-28 sm:px-6 md:py-40">
+      <div className="pointer-events-none absolute bottom-[-20rem] left-1/2 h-[32rem] w-[56rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.08] blur-[120px]" aria-hidden />
+      <Reveal className="relative mx-auto max-w-3xl text-center">
+        <GradientHeading className="text-4xl leading-[1.02] sm:text-5xl md:text-7xl">Começa hoje. Demora dois minutos.</GradientHeading>
+        <p className="mx-auto mt-6 max-w-md text-[15px] leading-relaxed text-white/50">Cria a conta, liga uma exchange com uma chave só de leitura e o teu portfolio aparece.</p>
+        <div className="mt-10 flex justify-center">
+          <PrimaryButton cta={cta} size="lg" />
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+const SOCIAL = [
+  { href: 'https://instagram.com/converge.pt', label: 'Instagram', icon: <IconInstagram /> },
+  { href: 'https://tiktok.com/@converge.pt', label: 'TikTok', icon: <IconTikTok /> },
+  { href: 'https://youtube.com/@converge.pt', label: 'YouTube', icon: <IconYouTube /> },
+];
+
+function Footer() {
+  return (
+    <footer className="border-t border-white/[0.06] px-5 py-10 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 md:flex-row md:justify-between">
+        <Brand />
+        <div className="flex flex-wrap justify-center gap-6 text-xs text-white/45">
+          <Link href="/terms" className="transition-colors hover:text-white">Termos de Serviço</Link>
+          <Link href="/privacy" className="transition-colors hover:text-white">Política de Privacidade</Link>
+          <span>© 2026 Converge</span>
+        </div>
+        <div className="flex items-center gap-4">
+          {SOCIAL.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="text-white/45 transition-colors hover:text-white">
+              {s.icon}
+            </a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function CookieConsent() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('cookie-consent')) return;
+    } catch {
+      return;
+    }
+    const t = setTimeout(() => setVisible(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+  const choose = (value: 'accepted' | 'declined') => {
+    try {
+      localStorage.setItem('cookie-consent', value);
+    } catch {
+      /* storage unavailable: just hide the banner */
+    }
+    setVisible(false);
+  };
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div className="fixed inset-x-0 bottom-0 z-[100] px-4 pb-4" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.4 }}>
+          <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 rounded-2xl border border-white/10 bg-[#0a0a0a]/95 px-5 py-4 backdrop-blur-xl sm:flex-row sm:items-center sm:gap-6">
+            <p className="flex-1 text-xs leading-relaxed text-white/55">
+              Usamos cookies para melhorar a tua experiência e perceber como o Converge é usado.{' '}
+              <Link href="/privacy" className="text-white/75 underline underline-offset-2 transition-colors hover:text-white">Política de Privacidade</Link>
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <button type="button" onClick={() => choose('declined')} className="rounded-full px-4 py-2 text-xs text-white/55 transition-colors hover:text-white">Recusar</button>
+              <button type="button" onClick={() => choose('accepted')} className="rounded-full bg-white px-5 py-2 text-xs font-medium text-black transition-colors hover:bg-white/90">Aceitar</button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 /* ─────────────────────────  ICONS  ───────────────────────── */
 
-function IconShield() {
+function Stroke({ children, className = 'size-[18px]' }: { children: ReactNode; className?: string }) {
   return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="M9 12l2 2 4-4" />
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
     </svg>
   );
 }
 
-function IconChart() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-    </svg>
-  );
+function IconArrow({ className }: { className?: string }) {
+  return <Stroke className={className}><path d="M5 12h14M13 6l6 6-6 6" /></Stroke>;
 }
-
+function IconCheck() {
+  return <Stroke className="size-4 shrink-0 text-white/80"><path d="M20 6 9 17l-5-5" /></Stroke>;
+}
 function IconLink() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  );
+  return <Stroke><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></Stroke>;
 }
-
-function IconAutomation() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 5V3" />
-      <path d="M12 21v-2" />
-      <path d="M5 12H3" />
-      <path d="M21 12h-2" />
-      <path d="M18.36 5.64l-1.41 1.41" />
-      <path d="M7.05 16.95l-1.41 1.41" />
-      <path d="M5.64 5.64l1.41 1.41" />
-      <path d="M16.95 16.95l1.41 1.41" />
-    </svg>
-  );
+function IconSync() {
+  return <Stroke><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5M3 21v-5h5" /></Stroke>;
 }
-
-function IconFingerprint() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4" />
-      <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2" />
-      <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-      <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-      <path d="M8.65 22c.21-.66.45-1.32.57-2" />
-      <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-      <path d="M2 16h.01" />
-      <path d="M21.8 16c.2-2 .131-5.354 0-6" />
-      <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2" />
-    </svg>
-  );
+function IconChart() {
+  return <Stroke><path d="M3 3v18h18" /><path d="m7 14 4-4 3 3 5-6" /></Stroke>;
 }
-
+function IconGauge() {
+  return <Stroke><path d="M12 14l4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></Stroke>;
+}
+function IconGlobe() {
+  return <Stroke><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></Stroke>;
+}
+function IconShield() {
+  return <Stroke><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></Stroke>;
+}
 function IconInstagram() {
-  return (
-    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  );
+  return <Stroke className="size-[18px]"><rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><path d="M17.5 6.5h.01" /></Stroke>;
 }
-
 function IconTikTok() {
   return (
-    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+    <svg className="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.88-2.88 2.89 2.89 0 0 1 2.88-2.88c.28 0 .56.04.81.13V9.01a6.28 6.28 0 0 0-.81-.05A6.34 6.34 0 0 0 3.15 15.3 6.34 6.34 0 0 0 9.49 21.63a6.34 6.34 0 0 0 6.34-6.34V8.4a8.18 8.18 0 0 0 4.76 1.52V6.69h-1z" />
     </svg>
   );
 }
-
 function IconYouTube() {
   return (
-    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+    <svg className="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
     </svg>
-  );
-}
-
-/* ─────────────────  SCROLL ANIMATION HOOK  ─────────────── */
-
-function useScrollReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold: 0.15 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  return { ref, visible };
-}
-
-function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const { ref, visible } = useScrollReveal();
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(24px)',
-        transition: `opacity 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}s, transform 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}s`,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* ─────────────────────  TRADING BACKGROUND  ───────────────── */
-
-function TradingBackground() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {/* Subtle grid */}
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)
-          `,
-          backgroundSize: '80px 80px',
-        }}
-      />
-      {/* Glow along the chart line path */}
-      <div className="absolute bottom-[15%] left-[10%] w-[600px] h-[200px] bg-white/[0.03] rounded-full blur-[100px]" />
-      <div className="absolute top-[25%] right-0 w-[400px] h-[300px] bg-white/[0.02] rounded-full blur-[120px]" />
-      {/* Bold chart line — like PRISM — subtle drift animation */}
-      <svg
-        className="absolute inset-0 w-full h-full animate-hero-line opacity-40 md:opacity-100"
-        viewBox="0 0 1440 900"
-        fill="none"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <linearGradient id="heroLineGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="white" stopOpacity="0.05" />
-            <stop offset="30%" stopColor="white" stopOpacity="0.4" />
-            <stop offset="70%" stopColor="white" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="white" stopOpacity="0.8" />
-          </linearGradient>
-          <linearGradient id="heroAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="white" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        {/* Area fill under the line */}
-        <path
-          d="M-20 820 L80 780 L180 750 L280 760 L380 720 L440 680 L520 650 L600 620 L680 580 L740 540 L820 490 L900 440 L960 410 L1020 370 L1080 320 L1140 280 L1200 230 L1260 190 L1320 140 L1400 80 L1460 30 L1460 900 L-20 900 Z"
-          fill="url(#heroAreaGrad)"
-        />
-        {/* Main bold line */}
-        <path
-          d="M-20 820 L80 780 L180 750 L280 760 L380 720 L440 680 L520 650 L600 620 L680 580 L740 540 L820 490 L900 440 L960 410 L1020 370 L1080 320 L1140 280 L1200 230 L1260 190 L1320 140 L1400 80 L1460 30"
-          stroke="url(#heroLineGrad)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          filter="url(#glow)"
-        />
-      </svg>
-      {/* Faint diagonal gradient overlay for depth */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: 'linear-gradient(135deg, transparent 0%, transparent 40%, rgba(255,255,255,0.01) 60%, rgba(255,255,255,0.02) 100%)',
-        }}
-      />
-    </div>
-  );
-}
-
-/* ─────────────────────  COOKIE CONSENT  ───────────────────── */
-
-function CookieConsent() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const accepted = localStorage.getItem('cookie-consent');
-      if (!accepted) {
-        const t = setTimeout(() => setVisible(true), 1500);
-        return () => clearTimeout(t);
-      }
-    } catch { /* localStorage not available */ }
-  }, []);
-
-  const handleAccept = () => {
-    localStorage.setItem('cookie-consent', 'accepted');
-    setVisible(false);
-  };
-
-  const handleDecline = () => {
-    localStorage.setItem('cookie-consent', 'declined');
-    setVisible(false);
-  };
-
-  if (!visible) return null;
-
-  return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-[100] px-4 pb-4"
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(20px)',
-        transition: 'opacity 0.4s ease, transform 0.4s ease',
-      }}
-    >
-      <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 px-5 py-4 bg-[#0a0a0a] border border-white/[0.08]">
-        <p className="text-[12px] text-white/50 leading-relaxed flex-1">
-          Utilizamos cookies para melhorar a tua experiência e compreender como o nosso produto é utilizado.{' '}
-          <Link href="/privacy" className="text-white/70 underline underline-offset-2 hover:text-white transition-colors">
-            Política de Privacidade
-          </Link>
-        </p>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleDecline}
-            className="px-4 py-2 text-[12px] text-white/50 hover:text-white transition-colors"
-          >
-            Recusar
-          </button>
-          <button
-            onClick={handleAccept}
-            className="px-5 py-2 text-[12px] bg-white text-[#050505] font-medium hover:bg-white/90 transition-colors"
-          >
-            Aceitar
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ──────────────────  STAT COUNTER ANIMATED  ──────────────── */
-
-function AnimatedStat({ value, label }: { value: string; label: string }) {
-  const { ref, visible } = useScrollReveal();
-  const [displayed, setDisplayed] = useState(value);
-
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    if (!visible) { setDisplayed(value); return; }
-    const match = value.match(/^(\d+)/);
-    if (!match) { setDisplayed(value); return; }
-    const target = parseInt(match[1]);
-    let current = 0;
-    const step = Math.max(1, Math.floor(target / 30));
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) { clearInterval(timer); setDisplayed(value); return; }
-      setDisplayed(value.replace(match[1], String(current)));
-    }, 30);
-    return () => clearInterval(timer);
-  }, [visible, value]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  return (
-    <div ref={ref} className="text-center" style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}>
-      <p className="text-2xl md:text-3xl font-light tracking-tight text-white font-serif-display">{displayed}</p>
-      <p className="text-[11px] text-white/50 uppercase tracking-widest mt-1">{label}</p>
-    </div>
-  );
-}
-
-/* ───────────────────  GLOWING LINE SEPARATOR  ─────────────── */
-
-function GlowLine() {
-  return (
-    <div className="relative h-px w-full">
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-    </div>
-  );
-}
-
-/* ═══════════════════════  MAIN PAGE  ═══════════════════════ */
-
-export default function LandingPage() {
-  const [scrolled, setScrolled] = useState(false);
-  const { data: session, isPending } = useSession();
-  const [heroVisible, setHeroVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => setHeroVisible(true), 100);
-    return () => clearTimeout(t);
-  }, []);
-
-  const isLoggedIn = !isPending && !!session;
-
-  return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-white/20">
-      {/* Skip to content — accessibility */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-white focus:text-[#050505] focus:text-sm focus:font-medium"
-      >
-        Saltar para o conteúdo
-      </a>
-      {/* ──── NAV ──── */}
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled ? 'bg-[#050505]/90 backdrop-blur-md border-b border-white/[0.06]' : ''
-      }`}>
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center bg-white rounded-sm overflow-hidden">
-              <ConvergeLogo size={32} forceBlack />
-            </div>
-            <span className="text-base font-semibold tracking-tight text-white font-brand">Converge</span>
-          </Link>
-          <div className="hidden md:flex items-center gap-8 text-[13px] text-white/50">
-            <a href="#features" className="hover:text-white transition-colors">Portfolio</a>
-            <a href="#metrics" className="hover:text-white transition-colors">Métricas</a>
-            <a href="#security" className="hover:text-white transition-colors">Segurança</a>
-          </div>
-                <div className="flex items-center gap-3">
-            {isLoggedIn ? (
-              <Link href="/dashboard" className="text-[13px] px-5 py-2 bg-white text-[#050505] font-medium hover:bg-white/90 transition-colors">
-                Dashboard
-              </Link>
-            ) : (
-              <Link href="/sign-up" className="text-[13px] px-5 py-2 bg-white text-[#050505] font-medium hover:bg-white/90 transition-colors">
-                Começar
-              </Link>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* ──── HERO ──── */}
-      <section id="main-content" className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden">
-        <TradingBackground />
-        
-        <div
-          className="relative max-w-4xl mx-auto text-center pt-16"
-          style={{
-            opacity: heroVisible ? 1 : 0,
-            transform: heroVisible ? 'translateY(0)' : 'translateY(40px)',
-            transition: 'opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1)',
-          }}
-        >
-          {/* Social icons in hero — Instagram | TikTok */}
-          <div
-            className="flex items-center justify-center gap-3 mb-10"
-            style={{ opacity: heroVisible ? 1 : 0, transition: 'opacity 0.8s ease 0.2s' }}
-          >
-            <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
-            <div className="w-px h-4 bg-white/20" />
-            <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
-          </div>
-
-          {/* Headline */}
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-light tracking-tight leading-[0.95]" style={{ fontFamily: 'var(--font-display), system-ui, sans-serif' }}>
-            O teu portfolio.
-            <br />
-            <span className="font-serif-display italic text-white/80">O pulso do mercado.</span>
-          </h1>
-
-          <p
-            className="mt-8 text-base md:text-lg text-white/50 max-w-xl mx-auto leading-relaxed"
-            style={{
-              opacity: heroVisible ? 1 : 0,
-              transform: heroVisible ? 'translateY(0)' : 'translateY(16px)',
-              transition: 'opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s',
-            }}
-          >
-            Junta todas as tuas exchanges num só portfolio e lê o mercado
-            com métricas de risco, on-chain e macro — calculadas por nós.
-          </p>
-
-          {/* Single CTA */}
-          <div
-            className="mt-12 flex items-center justify-center"
-            style={{
-              opacity: heroVisible ? 1 : 0,
-              transform: heroVisible ? 'translateY(0)' : 'translateY(16px)',
-              transition: 'opacity 0.8s ease 0.55s, transform 0.8s ease 0.55s',
-            }}
-          >
-            <Link
-              href={isLoggedIn ? '/dashboard' : '/sign-up'}
-              className="group relative px-10 py-4 bg-white text-[#050505] font-medium text-sm hover:bg-white/90 transition-all"
-            >
-              {isLoggedIn ? 'Ir para o Dashboard' : 'Junta-te a nós'}
-              <svg className="inline-block ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </Link>
-          </div>
-
-          <p
-            className="mt-6 text-[11px] text-white/55 tracking-wide"
-            style={{ opacity: heroVisible ? 1 : 0, transition: 'opacity 0.8s ease 0.7s' }}
-          >
-            Gratuito · Sem cartão de crédito · 2 minutos
-          </p>
-
-          {/* Scroll indicator — animated */}
-          <div className="mt-20 flex flex-col items-center gap-3 animate-scroll-bounce">
-            <p className="text-[10px] text-white/55 uppercase tracking-[0.3em]">Scroll</p>
-            <svg className="w-4 h-4 text-white/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="6 9 12 15 18 9" /></svg>
-          </div>
-        </div>
-      </section>
-
-      {/* ──── STATS ──── */}
-      <GlowLine />
-      <section className="py-16 px-6">
-        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          <AnimatedStat value="7" label="Exchanges" />
-          <AnimatedStat value="24/7" label="Auto Sync" />
-          <AnimatedStat value="AES-256" label="Encriptação" />
-          <AnimatedStat value="60+" label="Métricas" />
-        </div>
-      </section>
-      <GlowLine />
-
-      {/* ──── FEATURES — Bento Grid ──── */}
-      <section id="features" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <Reveal className="text-center mb-16">
-            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Portfolio</p>
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-              Todas as exchanges,{' '}
-              <span className="font-serif-display italic text-white/80">um só portfolio</span>
-            </h2>
-          </Reveal>
-
-          {/* Bento grid — asymmetric layout */}
-          <div className="grid md:grid-cols-12 gap-3">
-            {/* Hero feature — large, spans 7 columns */}
-            <Reveal className="md:col-span-7 md:row-span-2">
-              <div className="group relative h-full p-8 md:p-10 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 overflow-hidden">
-                {/* Corner shine effect */}
-                <div className="absolute top-0 left-0 w-16 h-16 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
-                  <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/40 to-transparent" />
-                  <div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/40 to-transparent" />
-                </div>
-                <div className="absolute bottom-0 right-0 w-16 h-16 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
-                  <div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/40 to-transparent" />
-                  <div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/40 to-transparent" />
-                </div>
-                {/* Decorative chart line inside the card */}
-                <svg className="absolute bottom-0 right-0 w-[70%] h-[60%] opacity-[0.04] group-hover:opacity-[0.08] transition-opacity" viewBox="0 0 400 200" fill="none" preserveAspectRatio="none">
-                  <path d="M0 180 L40 160 L80 170 L120 140 L160 120 L200 130 L240 90 L280 70 L320 80 L360 40 L400 20" stroke="white" strokeWidth="2" />
-                  <path d="M0 180 L40 160 L80 170 L120 140 L160 120 L200 130 L240 90 L280 70 L320 80 L360 40 L400 20 L400 200 L0 200 Z" fill="url(#bentoGrad)" />
-                  <defs><linearGradient id="bentoGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="white" stopOpacity="0.3" /><stop offset="100%" stopColor="white" stopOpacity="0" /></linearGradient></defs>
-                </svg>
-                <div className="relative">
-                  <div className="w-12 h-12 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-6">
-                    <IconChart />
-                  </div>
-                  <h3 className="text-lg font-medium text-white mb-2">Portfolio agregado</h3>
-                  <p className="text-sm text-white/55 leading-relaxed max-w-md">
-                    Saldos de todas as exchanges somados por ativo, com preços ao segundo, alocação, P&amp;L e o histórico do valor do portfolio.
-                  </p>
-                  <div className="mt-8 flex items-center gap-3">
-                    {['BTC', 'ETH', 'SOL', 'ADA'].map(s => (
-                      <span key={s} className="text-[10px] px-2 py-1 border border-white/[0.08] text-white/55 uppercase tracking-wider">{s}</span>
-                    ))}
-                    <span className="text-[10px] text-white/55">+100</span>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Right column — 5 cols, stacked */}
-            <Reveal delay={0.06} className="md:col-span-5">
-              <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors shrink-0">
-                    <IconLink />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-medium text-white">Multi-Exchange</h3>
-                    <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Binance, Coinbase, Kraken, Bybit, OKX, KuCoin e MEXC.</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.12} className="md:col-span-5">
-              <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors shrink-0">
-                    <IconAutomation />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-medium text-white">Sync automático</h3>
-                    <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Executamos sincronizações 24/7 para manter o teu portfolio atualizado sem mexeres em nada.</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Bottom row — 3 equal cards */}
-            <Reveal delay={0.05} className="md:col-span-4">
-              <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-4">
-                  <IconChart />
-                </div>
-                <h3 className="text-sm font-medium text-white">P&amp;L por ativo</h3>
-                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Custo médio, ganho realizado e por realizar, e todas as trades de cada moeda.</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1} className="md:col-span-4">
-              <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-4">
-                  <IconFingerprint />
-                </div>
-                <h3 className="text-sm font-medium text-white">Segurança Total</h3>
-                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">AES-256-GCM. 2FA disponível. Zero acesso aos teus fundos.</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.15} className="md:col-span-4">
-              <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-4">
-                  <IconShield />
-                </div>
-                <h3 className="text-sm font-medium text-white">Só leitura</h3>
-                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">API keys read-only. Vemos saldos e trades, nunca mexemos nos teus fundos.</p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ──── HOW IT WORKS — Timeline ──── */}
-      <GlowLine />
-      <section className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <Reveal className="text-center mb-20">
-            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Como funciona</p>
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-              Começa em{' '}
-              <span className="font-serif-display italic text-white/80">3 passos</span>
-            </h2>
-          </Reveal>
-
-          {/* Timeline layout */}
-          <div className="relative">
-            {/* Connecting line — horizontal on desktop */}
-            <div className="hidden md:block absolute top-12 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-white/[0.06] via-white/[0.12] to-white/[0.06]" />
-
-            <div className="grid md:grid-cols-3 gap-16 md:gap-8">
-              {[
-                { num: '01', title: 'Cria a tua conta', desc: 'Registo gratuito em segundos. Apenas email e password. Sem burocracia.', delay: 0 },
-                { num: '02', title: 'Liga as tuas exchanges', desc: 'Adiciona API keys read-only, encriptadas com AES-256. Binance, Coinbase, Kraken e mais.', delay: 0.1 },
-                { num: '03', title: 'Acompanha tudo', desc: 'Portfolio agregado e, ao lado, o risco e as métricas do mercado.', delay: 0.2 },
-              ].map((step) => (
-                <Reveal key={step.num} delay={step.delay} className="text-center">
-                  {/* Number circle */}
-                  <div className="relative inline-flex items-center justify-center w-24 h-24 mb-8">
-                    <div className="absolute inset-0 border border-white/[0.08] rotate-45" />
-                    <span className="text-3xl font-light text-white font-serif-display">{step.num}</span>
-                  </div>
-                  <h3 className="text-base font-medium text-white mb-3">{step.title}</h3>
-                  <p className="text-sm text-white/50 leading-relaxed max-w-xs mx-auto">{step.desc}</p>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ──── SECURITY ──── */}
-      <GlowLine />
-      <section id="security" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
-            <Reveal>
-              <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Segurança</p>
-              <h2 className="text-3xl md:text-4xl font-light tracking-tight leading-tight">
-                Os teus dados estão{' '}
-                <span className="font-serif-display italic text-white/80">seguros</span>
-              </h2>
-              <p className="text-white/50 mt-5 text-sm leading-relaxed">
-                As tuas API keys são encriptadas com AES-256-GCM antes de serem guardadas.
-                Usamos apenas permissões de leitura. Nunca temos acesso aos teus fundos.
-              </p>
-            </Reveal>
-
-            <div className="space-y-3">
-              {[
-                { icon: <IconShield />, label: 'Encriptação AES-256-GCM', desc: 'As chaves nunca são guardadas em texto' },
-                { icon: <IconFingerprint />, label: '2FA Disponível', desc: 'Autenticação de dois fatores para a tua conta' },
-                { icon: <IconLink />, label: 'API Read-Only', desc: 'Sem permissões de trading ou transferência' },
-              ].map((item, i) => (
-                <Reveal key={item.label} delay={i * 0.08}>
-                  <div className="flex items-start gap-4 p-4 border border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.03] transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center border border-white/10 text-white/50 shrink-0">
-                      {item.icon}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-white/90">{item.label}</p>
-                      <p className="text-xs text-white/50 mt-0.5">{item.desc}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ──── METRICS ──── */}
-      <section id="metrics" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <Reveal className="text-center mb-16">
-            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Métricas</p>
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-              Lê o mercado{' '}
-              <span className="font-serif-display italic text-white/80">antes de decidir</span>
-            </h2>
-            <p className="text-white/50 mt-4 max-w-xl mx-auto text-sm leading-relaxed">
-              Mais de 300 métricas de preço, on-chain, derivados, macro e fundamentais de ações, calculadas todos os dias a partir de dados públicos, e um risco de 0 a 1 para cada moeda. Ferramentas a seguir.
-            </p>
-          </Reveal>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
-            {[
-              { title: 'Risco', desc: 'Risco 0–1 por moeda e um dashboard que junta indicadores de preço, on-chain e sociais.', tags: ['BTC', 'ETH', 'Alts'] },
-              { title: 'On-chain', desc: 'MVRV, MVRV-Z, NUPL, Puell, NVT, hash ribbons, fluxos de exchanges.', tags: ['MVRV', 'Puell', 'NVT'] },
-              { title: 'Macro', desc: 'Risco de recessão e de liquidez, inflação, emprego, juros, curva de rendimentos.', tags: ['Fed', 'CPI', 'M2'] },
-              { title: 'Ferramentas · em breve', desc: 'DCA dinâmico por risco, estratégias de saída, fronteira eficiente e backtests.', tags: ['DCA', 'MPT', 'Exit'] },
-            ].map((card, i) => (
-              <Reveal key={card.title} delay={i * 0.06}>
-                <div className="h-full p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500">
-                  <h3 className="text-sm font-medium text-white">{card.title}</h3>
-                  <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">{card.desc}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {card.tags.map((t) => (
-                      <span key={t} className="text-[10px] px-2 py-1 border border-white/[0.08] text-white/55 uppercase tracking-wider">{t}</span>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ──── PRICING ──── */}
-      <GlowLine />
-      <section id="pricing" className="py-24 px-6">
-        <Reveal className="max-w-4xl mx-auto text-center">
-          <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Planos</p>
-          <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-            Simples e{' '}
-            <span className="font-serif-display italic text-white/80">gratuito</span>
-          </h2>
-          <p className="text-white/50 mt-4 max-w-md mx-auto text-sm">
-            O Converge é gratuito para uso pessoal. Sem limites escondidos.
-          </p>
-
-          <div className="mt-14 max-w-sm mx-auto border border-white/[0.08] bg-white/[0.02] p-10">
-            <p className="text-[10px] text-white/55 uppercase tracking-[0.2em]">Pessoal</p>
-            <p className="text-5xl font-light mt-4 text-white font-serif-display">0€</p>
-            <p className="text-sm text-white/55 mt-1">para sempre</p>
-            <div className="mt-8 space-y-3 text-left">
-              {[
-                'Exchanges ilimitadas',
-                'Portfolio em tempo real',
-                'P&L e trades por ativo',
-                'Sync automático',
-                'Métricas de mercado e risco',
-              ].map(f => (
-                <div key={f} className="flex items-center gap-3 text-[13px] text-white/60">
-                  <div className="w-1 h-1 bg-white/50 shrink-0" />
-                  {f}
-                </div>
-              ))}
-            </div>
-            <Link href={isLoggedIn ? '/dashboard' : '/sign-up'} className="block mt-10 px-6 py-3.5 bg-white text-[#050505] text-sm font-medium hover:bg-white/90 transition-colors text-center">
-              {isLoggedIn ? 'Ir para o Dashboard' : 'Começar agora'}
-            </Link>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ──── CTA ──── */}
-      <GlowLine />
-      <section className="py-24 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-white/[0.02] rounded-full blur-[100px]" />
-        </div>
-        <Reveal className="relative max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-            Pára de saltar{' '}
-            <span className="font-serif-display italic text-white/80">entre exchanges</span>
-          </h2>
-          <p className="text-white/50 mt-4 max-w-lg mx-auto text-sm">
-            Junta tudo no Converge: o teu portfolio completo e, ao lado, o que o mercado está a dizer.
-          </p>
-          <Link href={isLoggedIn ? '/dashboard' : '/sign-up'} className="inline-flex items-center gap-2 mt-10 px-8 py-3.5 bg-white text-[#050505] text-sm font-medium hover:bg-white/90 transition-colors">
-            {isLoggedIn ? 'Dashboard' : 'Junta-te a nós'}
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </Link>
-        </Reveal>
-      </section>
-
-      {/* ──── FOOTER ──── */}
-      <footer className="border-t border-white/[0.06] py-12 px-6">
-        <div className="max-w-6xl mx-auto">
-          {/* All centered */}
-          <div className="flex flex-col items-center gap-8">
-            {/* Brand */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center bg-white rounded-sm overflow-hidden">
-                <ConvergeLogo size={32} forceBlack />
-              </div>
-              <span className="text-base font-semibold tracking-tight text-white font-brand">Converge</span>
-            </div>
-
-            {/* Social — centered */}
-            <div className="flex items-center justify-center gap-4">
-              <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
-              <div className="w-px h-4 bg-white/15" />
-              <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
-              <div className="w-px h-4 bg-white/15" />
-              <a href="https://youtube.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="YouTube"><IconYouTube /></a>
-            </div>
-
-            {/* Links — centered */}
-            <div className="flex flex-wrap justify-center gap-6 text-[11px] text-white/55">
-              <Link href="/terms" className="hover:text-white transition-colors">Termos de Serviço</Link>
-              <Link href="/privacy" className="hover:text-white transition-colors">Política de Privacidade</Link>
-            </div>
-
-            {/* Copyright */}
-            <p className="text-[10px] text-white/55 tracking-wider">
-              &copy; 2026 Converge. Todos os direitos reservados.
-            </p>
-            </div>
-          </div>
-        </footer>
-
-      {/* Cookie consent */}
-      <CookieConsent />
-      </div>
   );
 }
