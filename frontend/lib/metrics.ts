@@ -144,7 +144,7 @@ export interface RiskDashboard {
   asOf: number | null;
   summary: number | null;
   categories: { id: RiskCategory; label: string; value: number | null; min: number }[];
-  indicators: { id: string; title: string; category: RiskCategory; weight: number; about: string; method: string; value: number | null; asOf: number | null }[];
+  indicators: { id: string; title: string; category: RiskCategory; weight: number; about: string; scale: string; method: string; value: number | null; asOf: number | null }[];
   chart: TimeChart;
 }
 

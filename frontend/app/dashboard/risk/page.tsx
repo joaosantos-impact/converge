@@ -58,7 +58,7 @@ function IndicatorGroup({ data, cat }: { data: RiskDashboard; cat: RiskCategory 
                   <span className={`truncate ${i.weight === 0 ? 'text-muted-foreground' : ''}`}>{i.title}</span>
                   <InfoTip label={`Sobre ${i.title}`} side="left">
                     {i.about && <p>{i.about}</p>}
-                    <InfoNote>Como passa a 0–1: {i.method.charAt(0).toLowerCase() + i.method.slice(1)}.</InfoNote>
+                    {i.scale && <InfoNote>{i.scale}</InfoNote>}
                     {i.weight === 0 && <InfoNote>Não conta para a média da categoria.</InfoNote>}
                   </InfoTip>
                 </span>
