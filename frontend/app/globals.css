@@ -22,10 +22,14 @@
   --muted-foreground: hsl(215 15% 45%);
   --accent: hsl(210 30% 91%);
   --accent-foreground: hsl(215 25% 15%);
-  --destructive: hsl(0 84% 60%);
+  /* Red and green for text pass 4.5:1 on the card (the old 0 84% 60% red was 3.7:1). */
+  --destructive: hsl(0 72% 45%);
   --destructive-foreground: hsl(0 0% 100%);
-  --success: hsl(142 76% 36%);
+  --success: hsl(142 72% 29%);
   --success-foreground: hsl(0 0% 100%);
+  /* Gains and losses in text (always shown with a + or − sign as well). */
+  --gain: hsl(142 72% 28%);
+  --loss: hsl(0 72% 45%);
   --border: hsl(210 18% 88%);
   --input: hsl(210 18% 90%);
   --ring: hsl(221 83% 48%);
@@ -44,41 +48,43 @@
   --sidebar-ring: hsl(221 83% 48%);
 }
 
-/* Dark theme - azul escuro/navy (comum em dashboards) */
+/* Dark theme: black, neutral grays (no blue tint) */
 [data-theme="dark"] {
-  --background: hsl(222 28% 9%);
-  --foreground: hsl(210 20% 95%);
-  --card: hsl(222 25% 11%);
-  --card-foreground: hsl(210 20% 95%);
-  --popover: hsl(222 25% 11%);
-  --popover-foreground: hsl(210 20% 95%);
+  --background: hsl(0 0% 0%);
+  --foreground: hsl(0 0% 95%);
+  --card: hsl(0 0% 4%);
+  --card-foreground: hsl(0 0% 95%);
+  --popover: hsl(0 0% 6%);
+  --popover-foreground: hsl(0 0% 95%);
   --primary: hsl(210 100% 60%);
-  --primary-foreground: hsl(222 28% 9%);
-  --secondary: hsl(222 22% 15%);
-  --secondary-foreground: hsl(210 20% 95%);
-  --muted: hsl(222 20% 16%);
-  --muted-foreground: hsl(210 15% 60%);
-  --accent: hsl(218 25% 18%);
-  --accent-foreground: hsl(210 20% 95%);
-  --destructive: hsl(0 72% 51%);
+  --primary-foreground: hsl(0 0% 0%);
+  --secondary: hsl(0 0% 10%);
+  --secondary-foreground: hsl(0 0% 95%);
+  --muted: hsl(0 0% 10%);
+  --muted-foreground: hsl(0 0% 60%);
+  --accent: hsl(0 0% 12%);
+  --accent-foreground: hsl(0 0% 95%);
+  --destructive: hsl(0 80% 62%);
   --destructive-foreground: hsl(0 0% 100%);
-  --success: hsl(142 76% 36%);
-  --success-foreground: hsl(222 28% 9%);
-  --border: hsl(222 22% 18%);
-  --input: hsl(222 22% 18%);
+  --success: hsl(142 60% 50%);
+  --success-foreground: hsl(0 0% 0%);
+  --gain: hsl(142 60% 52%);
+  --loss: hsl(0 85% 68%);
+  --border: hsl(0 0% 14%);
+  --input: hsl(0 0% 16%);
   --ring: hsl(210 100% 60%);
   --chart-1: hsl(221 83% 58%);
   --chart-2: hsl(142 76% 42%);
   --chart-3: hsl(38 92% 55%);
   --chart-4: hsl(262 83% 63%);
   --chart-5: hsl(0 84% 65%);
-  --sidebar: hsl(222 28% 10%);
-  --sidebar-foreground: hsl(210 15% 70%);
+  --sidebar: hsl(0 0% 3%);
+  --sidebar-foreground: hsl(0 0% 70%);
   --sidebar-primary: hsl(210 100% 60%);
-  --sidebar-primary-foreground: hsl(222 28% 9%);
-  --sidebar-accent: hsl(218 24% 14%);
-  --sidebar-accent-foreground: hsl(210 20% 95%);
-  --sidebar-border: hsl(222 20% 24%);
+  --sidebar-primary-foreground: hsl(0 0% 0%);
+  --sidebar-accent: hsl(0 0% 11%);
+  --sidebar-accent-foreground: hsl(0 0% 95%);
+  --sidebar-border: hsl(0 0% 14%);
   --sidebar-ring: hsl(210 100% 60%);
 }
 
@@ -103,6 +109,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -220,4 +228,104 @@
   .animate-scroll-bounce {
     animation: none !important;
   }
+}
+
+/* ── UX details ─────────────────────────────────────────────────────────── */
+
+@layer base {
+  /* Tabular numbers: digits share one width, so values in tables, tiles and tickers
+     don't jiggle as they update and columns line up. */
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Balanced headlines (no lone word on the last line) and prose without orphans. */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+}
+
+/* Continuous corners: a squircle bends into the straight edge instead of meeting it
+   at a point, the way iOS draws its corners. Where the browser supports it the radius
+   grows a little, since a squircle of the same radius reads smaller. */
+@supports (corner-shape: squircle) {
+  :root, [data-theme="light"], [data-theme="dark"] {
+    --radius: 0.375rem;
+  }
+  .rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl,
+  .rounded-t-lg, .rounded-b-lg,
+  [data-slot="button"], [data-slot="input"], [data-slot="card"], [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"], [data-slot="dropdown-menu-content"], [data-slot="popover-content"],
+  [data-slot="drawer-content"], [data-sonner-toast] {
+    corner-shape: squircle;
+  }
+}
+
+/* Hit slop: small controls keep their look but get a touch target of at least ~40px. */
+/* (Unlayered CSS beats Tailwind's utilities, so leave already-positioned elements alone.) */
+.hit-slop:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.hit-slop::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.hit-slop-y:not(.absolute):not(.fixed) {
+  position: relative;
+}
+/* Only up and down, for controls that sit side by side. */
+.hit-slop-y::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+@media (pointer: coarse) {
+  .hit-slop::after {
+    inset: -12px;
+  }
+  .hit-slop-y::after {
+    inset: -14px 0;
+  }
+}
+
+/* Safe areas: content clears the notch, the rounded corners and the home indicator
+   when the app runs full screen (viewport-fit=cover, installed PWA). */
+/* Registered as Tailwind utilities so they sit in the utilities layer and don't override
+   the spacing classes next to them. */
+@utility pt-safe { padding-top: env(safe-area-inset-top); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* View transitions between pages: a short cross-fade with a small rise. */
+::view-transition-old(page) {
+  animation: 120ms ease-out both vt-fade-out;
+}
+::view-transition-new(page) {
+  animation: 200ms cubic-bezier(0.2, 0, 0, 1) both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* BlurHash placeholder under an image while it loads; the image fades in over it. */
+.blur-placeholder {
+  background-size: cover;
+  background-position: center;
+}
+.blur-placeholder > img {
+  transition: opacity 300ms ease-out;
+}
+.blur-placeholder > img[data-loaded="false"] {
+  opacity: 0;
 }

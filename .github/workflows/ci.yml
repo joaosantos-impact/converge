@@ -43,6 +43,9 @@ jobs:
       - name: Build backend
         run: npm run build:api
 
+      - name: Test backend
+        run: npm run test -w backend
+
       - name: Build frontend
         run: npm run build:web
         env:

@@ -1,5 +1,6 @@
 'use client';
 
+import { MONEY_LOCALE, withoutZeroCents } from '@/lib/format';
 import { useEffect, useRef, useId } from 'react';
 import * as d3 from 'd3';
 import { createD3Tooltip } from '@/lib/d3-tooltip';
@@ -35,7 +36,7 @@ export function D3AreaChart({
   data,
   height = 320,
   strokeColor = '#ca8a04',
-  formatValue = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+  formatValue = (v) => v.toLocaleString(MONEY_LOCALE, { maximumFractionDigits: 0 }),
   formatDate = (ts) => new Date(ts).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
   showMax = true,
   markers,
@@ -122,7 +123,7 @@ export function D3AreaChart({
       .attr('transform', `translate(0, ${innerHeight})`);
 
     g.append('g')
-      .call(d3.axisLeft(yScale).ticks(5).tickFormat((d) => formatValue(Number(d))))
+      .call(d3.axisLeft(yScale).ticks(5).tickFormat((d) => withoutZeroCents(formatValue(Number(d)))))
       .selectAll('text')
       .attr('fill', 'currentColor')
       .attr('font-size', 11)
@@ -156,10 +157,10 @@ export function D3AreaChart({
             .append('circle')
             .attr('cx', x)
             .attr('cy', y)
-            .attr('r', 3)
-            .attr('fill', m.type === 'buy' ? '#10b981' : '#ef4444')
-            .attr('stroke', 'hsl(var(--background))')
-            .attr('stroke-width', 1.5)
+            .attr('r', 4)
+            .style('fill', m.type === 'buy' ? 'var(--gain)' : 'var(--loss)')
+            .style('stroke', 'var(--card)')
+            .attr('stroke-width', 2)
             .style('cursor', 'pointer');
 
           const costStr = m.cost != null ? formatValue(m.cost) : null;

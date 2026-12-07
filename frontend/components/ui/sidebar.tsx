@@ -10,13 +10,8 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+import { Drawer as DrawerPrimitive } from "vaul"
+import { useBackToClose } from "@/hooks/use-back-to-close"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Tooltip,
@@ -40,6 +35,8 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** Close the mobile drawer because a link was followed (keeps its history entry for the new page). */
+  closeMobileForNavigation: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -88,6 +85,14 @@ function SidebarProvider({
     [setOpenProp, open]
   )
 
+  // The mobile drawer closes with the system Back gesture (predictive back).
+  const closeMobile = React.useCallback(() => setOpenMobile(false), [])
+  const { keepEntry } = useBackToClose(isMobile && openMobile, closeMobile)
+  const closeMobileForNavigation = React.useCallback(() => {
+    keepEntry()
+    setOpenMobile(false)
+  }, [keepEntry])
+
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
@@ -122,8 +127,9 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      closeMobileForNavigation,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, closeMobileForNavigation]
   )
 
   return (
@@ -181,27 +187,28 @@ function Sidebar({
   }
 
   if (isMobile) {
+    // A drawer that follows the finger: swipe it back to the edge to dismiss it.
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-        <SheetContent
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
-          side={side}
-        >
-          <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
-      </Sheet>
+      <DrawerPrimitive.Root open={openMobile} onOpenChange={setOpenMobile} direction={side}>
+        <DrawerPrimitive.Portal>
+          <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <DrawerPrimitive.Content
+            data-sidebar="sidebar"
+            data-slot="sidebar"
+            data-mobile="true"
+            className={cn(
+              "bg-sidebar text-sidebar-foreground fixed inset-y-0 z-50 flex w-(--sidebar-width) max-w-[85vw] flex-col outline-none",
+              side === "left" ? "left-0 border-r" : "right-0 border-l",
+              className
+            )}
+            style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+            aria-describedby={undefined}
+          >
+            <DrawerPrimitive.Title className="sr-only">Menu</DrawerPrimitive.Title>
+            <div className="flex h-full w-full flex-col">{children}</div>
+          </DrawerPrimitive.Content>
+        </DrawerPrimitive.Portal>
+      </DrawerPrimitive.Root>
     )
   }
 
@@ -480,7 +487,7 @@ const sidebarMenuButtonVariants = cva(
       variant: {
         default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         outline:
-          "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
       size: {
         default: "h-8 text-sm",

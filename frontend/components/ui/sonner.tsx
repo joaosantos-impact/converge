@@ -17,6 +17,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={((theme === "system" ? resolvedTheme : theme) ?? "dark") as ToasterProps["theme"]}
       className="toaster group"
+      // Clear of the home indicator and rounded corners on phones.
+      offset={{ bottom: "max(24px, calc(env(safe-area-inset-bottom) + 12px))", right: "max(24px, env(safe-area-inset-right))" }}
+      mobileOffset={{ bottom: "calc(env(safe-area-inset-bottom) + 12px)", left: "max(12px, env(safe-area-inset-left))", right: "max(12px, env(safe-area-inset-right))" }}
+      // Undo toasts carry an action; keep them readable and tappable.
+      toastOptions={{ classNames: { actionButton: "!h-8 !px-3 !text-xs !font-medium" } }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

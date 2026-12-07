@@ -25,7 +25,7 @@ export default function TermsPage() {
       <article className="max-w-3xl mx-auto px-6 py-16">
         <p className="text-[11px] text-white/30 uppercase tracking-[0.2em] mb-4">Legal</p>
         <h1 className="text-3xl font-light tracking-tight mb-2">Termos de Serviço</h1>
-        <p className="text-sm text-white/30 mb-12">Última atualização: Fevereiro 2026</p>
+        <p className="text-sm text-white/30 mb-12">Última atualização: Dezembro 2026</p>
 
         <div className="space-y-8 text-sm text-white/50 leading-relaxed">
           <section>
@@ -35,7 +35,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-base font-medium text-white/80 mb-3">2. Descrição do Serviço</h2>
-            <p>O Converge é uma plataforma de acompanhamento de portfolios de criptomoedas que permite aos utilizadores conectar exchanges e wallets através de API keys de leitura, visualizar e agregar informações de portfolio, calcular informações fiscais, e partilhar dados do portfolio.</p>
+            <p>O Converge é uma plataforma de acompanhamento de portfolios de criptomoedas que permite aos utilizadores conectar exchanges através de API keys de leitura, visualizar e agregar informações de portfolio, e consultar métricas e indicadores de mercado.</p>
           </section>
 
           <section>
@@ -49,8 +49,8 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-medium text-white/80 mb-3">5. Informação Fiscal</h2>
-            <p>A informação fiscal fornecida pelo Converge tem caráter meramente informativo e não constitui aconselhamento fiscal ou financeiro. Deves consultar um profissional qualificado para questões fiscais específicas. O Converge não se responsabiliza por erros no cálculo de impostos.</p>
+            <h2 className="text-base font-medium text-white/80 mb-3">5. Informação de Mercado</h2>
+            <p>As métricas, indicadores e níveis de risco apresentados pelo Converge são calculados a partir de dados públicos, têm caráter meramente informativo e não constituem aconselhamento financeiro ou de investimento. Resultados passados não garantem resultados futuros. O Converge não se responsabiliza por decisões tomadas com base nesta informação nem por erros ou atrasos nos dados das fontes.</p>
           </section>
 
           <section>

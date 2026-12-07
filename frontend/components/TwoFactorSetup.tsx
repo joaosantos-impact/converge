@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { QrCode } from '@/components/ui/qr-code';
 import { Button } from '@/components/ui/button';
+import { OtpInput } from '@/components/ui/otp-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -62,15 +63,15 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
     }
   };
 
-  const handleVerify2FA = async () => {
-    if (totpCode.length !== 6) {
+  const handleVerify2FA = async (code: string = totpCode) => {
+    if (code.length !== 6) {
       toast.error('Código de 6 dígitos');
       return;
     }
 
     setLoading(true);
     try {
-      const response = await twoFactor.verifyTotp({ code: totpCode });
+      const response = await twoFactor.verifyTotp({ code });
 
       if (response.error) {
         toast.error('Código inválido. Tenta novamente.');
@@ -134,7 +135,7 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
           <div>
             <p className="text-sm font-medium">Autenticação 2FA</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {isEnabled ? 'Ativo — conta protegida' : 'Inativo — adiciona proteção extra'}
+              {isEnabled ? 'Ativa' : 'Inativa'}
             </p>
           </div>
           {isEnabled ? (
@@ -186,13 +187,7 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
           <div className="space-y-6 py-4">
             {totpUri && (
               <div className="flex justify-center p-4 bg-white">
-                <Image
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(totpUri)}`}
-                  alt="QR Code"
-                  width={176}
-                  height={176}
-                  unoptimized
-                />
+                <QrCode value={totpUri} label="QR code para a app de autenticação" />
               </div>
             )}
 
@@ -220,18 +215,11 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
 
             <div>
               <Label>Código da app</Label>
-              <Input
-                type="text"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                maxLength={6}
-                className="mt-2 text-center text-xl tracking-widest font-mono"
-              />
+              <OtpInput value={totpCode} onChange={setTotpCode} onComplete={(code) => void handleVerify2FA(code)} disabled={loading} className="mt-2" />
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleVerify2FA} disabled={loading || totpCode.length !== 6} className="w-full">
+            <Button onClick={() => void handleVerify2FA()} disabled={loading || totpCode.length !== 6} className="w-full">
               {loading ? 'A verificar...' : 'Verificar e Ativar'}
             </Button>
           </DialogFooter>

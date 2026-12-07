@@ -1,0 +1,374 @@
+slug	titulo	categoria	subcategoria	universo	tier_itc	estado	fonte	notas
+gross-domestic-product	Gross Domestic Product (GDP)	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+global-gdp-growth-rate-map	Global GDP Growth Rate Map	National Income & Product	GDP & GNP	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+gross-domestic-product-per-capita	Gross Domestic Product Per Capita (GDP Per Capita)	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+world-gdp-per-capita-current-usd	World GDP Per Capita (Current US$)	National Income & Product	GDP & GNP	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+world-gdp-current-usd	World GDP (Current US$)	National Income & Product	GDP & GNP	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+gross-national-product	Gross National Product (GNP)	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+gross-domestic-income	Gross Domestic Income (GDI)	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+average-of-gdp-gdi	Average of GDP and GDI	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+gross-national-income	Gross National Income (GNI)	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+imports-of-goods-and-services	Imports Of Goods And Services	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+exports-of-goods-and-services	Exports Of Goods And Services	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+net-exports-of-goods-and-services	Net Exports Of Goods And Services	National Income & Product	GDP & GNP	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-national-debt	Total National Federal Debt	National Income & Product	Debt	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+federal-surplus-deficit	Federal Surplus Or Deficit	National Income & Product	Debt	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+federal-surplus-deficit-total	Federal Surplus Or Deficit Total	National Income & Product	Debt	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+global-government-debt-to-gdp-map	Global Government Debt to GDP Map	National Income & Product	Debt	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+personal-saving-rate	Personal Saving Rate	National Income & Product	Saving & Investment	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+gross-private-domestic-investment	Gross Private Domestic Investment (GPDI)	National Income & Product	Saving & Investment	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+corporate-profits-after-tax	Corporate Profits After Tax	National Income & Product	Saving & Investment	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+net-saving	Net Saving	National Income & Product	Saving & Investment	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+average-hourly-earnings	Average Hourly Earnings	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+average-hours-worked-per-week	Average Hours Worked Per Week	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+indexes-of-aggregate-weekly-hours-of-production-and-nonsupervisory-employees	Indexes of Aggregate Weekly Hours of Production- and Nonsupervisory Employees	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-median-usual-weekly-earnings	Real Median Usual Weekly Earnings	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-personal-income	Real Personal Income	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-personal-income-excluding-transfer-receipts	Real Personal Income Excluding Transfer Receipts	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-disposable-personal-income	Real Disposable Personal Income	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-disposable-personal-income-per-capita	Real Disposable Personal Income Per Capita	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+federal-government-current-tax-receipts	Federal Government Current Tax Receipts	National Income & Product	Personal Income & Outlays	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+dxy	DXY	Money, Banking & Finance	Exchange Rates	macro	pro	✅ grátis	Yahoo DX-Y.NYB (desde 1971); fallback FRED DTWEXBGS	
+currency-in-circulation	Currency In Circulation	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+m1-supply	M1 Money Supply	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+m2-supply	M2 Money Supply	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+retail-money-market-funds	Retail Money Market Funds	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+fed-total-assets	FED Total Assets	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+overnight-reverse-repurchase-agreements	Overnight Reverse Repurchase Agreements (ON RRP)	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+treasury-deposits-with-federal-reserve-banks	Treasury Deposits With Federal Reserve Banks	Money, Banking & Finance	Monetary Data	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+federal-funds-target-range	Federal Funds Target Range	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+effective-federal-funds-rate	Effective Federal Funds Rate	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+global-interest-rate-map	Global Interest Rate Map	Money, Banking & Finance	Interest Rates	macro	pro	✅ grátis	BIS policy rates (CSV)	
+yield-rates	Constant Maturity Treasury	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+yield-spreads	Treasury Yield Spreads	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+yield-curve	Treasury Yield Curve	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+days-after-yield-curve-inversion	Days After Inversion	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+days-after-yield-curve-uninversion	Days After Uninversion	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-interest-rates	Real Interest Rates	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-interest-spreads	Real Interest Spreads	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-interest-curve	Real Interest Curve	Money, Banking & Finance	Interest Rates	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+deposits	Deposits	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+consumer-loans	Consumer Loans	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+consumer-credit-outstanding	Consumer Credit Outstanding	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+delinquency-rate	Delinquency Rates	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+loans-and-leases	Loans and Leases in Bank Credit	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-assets	Total Assets	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-liabilities	Total Liabilities	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+net-percentage-of-banks-tightening-loan-standards	Net Percentage Of Banks Tightening Loan Standards	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+net-percentage-of-banks-reporting-stronger-demand-for-loans	Net Percentage Of Banks Reporting Stronger Demand For Loans	Money, Banking & Finance	Banking	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+past-recession-statistics	Past Recession Statistics	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED USREC + NBER datas	derivado: duração, drawdown, desemprego por recessão
+itc-business-cycles	ITC Business Cycles	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED USREC + NBER datas	derivado: duração, drawdown, desemprego por recessão
+smoothed-recession-probabilities	Smoothed Recession Probabilities	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+sahm-rule-recession-indicator	Sahm Rule Recession Indicator	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+sahm-rule-per-state	Sahm Rule Recession Indicator (Per State)	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+number-of-states-sahm-rule-triggered	Number of States Where Sahm Rule Triggered	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+map-of-states-sahm-rule-triggered	Map of States Where Sahm Rule Triggered	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+rgdp-recession-indicator	RGDP Recession Indicator	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+composite-leading-indicator	Composite Leading Indicator (CLI)	Money, Banking & Finance	Recessions	macro	pro	✅ grátis	OECD SDMX API (CLI)	
+national-financial-conditions-index	National Financial Conditions Index (NFCI)	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+st-louis-fed-financial-stress-index	St. Louis Fed Financial Stress Index	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+coincident-economic-activity-index	Coincident Economic Activity Index (CEAI)	Money, Banking & Finance	Recessions	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+economic-policy-uncertainty-index	Economic Policy Uncertainty Index	Money, Banking & Finance	Recessions	macro	pro	✅ grátis	policyuncertainty.com CSV (também no FRED)	
+economic-policy-uncertainty-categorical-indices	Categorical Economic Policy Uncertainty Indices	Money, Banking & Finance	Recessions	macro	pro	✅ grátis	policyuncertainty.com CSV (também no FRED)	
+world-uncertainty-index	World Uncertainty Index	Money, Banking & Finance	Recessions	macro	pro	✅ grátis	policyuncertainty.com CSV (também no FRED)	
+equity-market-volatility-tracker	Equity Market Volatility Tracker	Money, Banking & Finance	Recessions	macro	pro	✅ grátis	policyuncertainty.com CSV (também no FRED)	
+consumer-price-index	Consumer Price Index (CPI)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+consumer-price-index-contributions-per-category	Consumer Price Index (CPI) Contributions Per Category (Approximation)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED subíndices CPI + pesos BLS relative importance	aproximação, como no ITC
+core-consumer-price-index	Core Consumer Price Index	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+personal-consumption-expenditures	Personal Consumption Expenditures (PCE)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+core-personal-consumption-expenditures	Core Personal Consumption Expenditures (Core PCE)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+pce-price-index	PCE Price Index (PCEPI)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+core-pce-price-index	Core PCE Price Index (Core PCEPI)	Prices	Price Indices (CPI & PCE)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+producer-price-index	Producer Price Index (PPI)	Prices	Producer Price Indices (PPI)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+producer-price-index-all-commodities	Producer Price Index: All Commodities (PPIAC)	Prices	Producer Price Indices (PPI)	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+inflation	Inflation YoY	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+global-inflation-rate-map	Global Inflation Rate Map	Prices	Inflation	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+inflation-per-category	Inflation YoY Per Category	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+inflation-contributions-per-category	Inflation YoY Contributions Per Category (Approximation)	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED subíndices CPI + pesos BLS relative importance	aproximação, como no ITC
+core-inflation	Core Inflation YoY	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+pce-price-index-inflation-yoy	PCE Price Index Inflation YoY (PCEPI YoY)	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+core-pce-price-index-inflation-yoy	Core PCE Price Index Inflation YoY (Core PCEPI YoY)	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+ppiac-inflation-yoy	PPI All Commodities Inflation YoY (PPIAC YoY)	Prices	Inflation	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+crude-oil	Crude Oil (WTI)	Prices	Commodities	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+eggs	Eggs	Prices	Commodities	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+dairy-products	Dairy Products	Prices	Commodities	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+meat-products	Meat Products	Prices	Commodities	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+unemployment-level	Unemployment Level	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+unemployment-level-by-reason-for-unemployment	Unemployment Level By Reason For Unemployment	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+unemployment-rate	Unemployment Rate	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+unemployment-rate-per-state	Unemployment Rate (Per State)	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+number-of-states-where-unemployment-rate-rises	Number of States Where Unemployment Rate Rises	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+unemployment-rate-map	Map of States Where Unemployment Rate Rises	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+global-unemployment-rate-map	Global Unemployment Rate Map	People, Employment & Labor	Unemployment Statistics	macro	pro	✅ grátis	World Bank API / IMF DataMapper	anual, por país
+alternative-unemployment-rate-measures	Alternative Unemployment Rate Measures	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+people-not-in-labor-force	People Not In Labor Force	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+unemployment-duration	Unemployment Duration	People, Employment & Labor	Unemployment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+labor-force-participation-rate	Labor Force Participation Rate	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+civilian-labor-force-level	Civilian Labor Force Level	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+employment-level	Employment Level	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+nonfarm-private-payroll-employment-level	Nonfarm Private Payroll Employment Level	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-temporary-help-services-employees	Total Temporary Help Services Employees	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+multiple-jobholders	Multiple Jobholders	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+job-postings-indeed	Job Postings on Indeed	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+employment-population-ratio	Employment-Population Ratio	People, Employment & Labor	Employment Statistics	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+job-openings	Job Openings	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+job-quits-level	Job Quits Level	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+job-quits-rate	Job Quits Rate	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+layoffs-and-discharges	Layoffs and Discharges	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+initial-claims	Initial Claims	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+initial-claims-per-state	Initial Claims (Per State)	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+number-of-states-initial-claims-over-population	Number of States where Initial Claims Over Population is >= N%	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+initial-claims-map	Initial Claims Map	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+number-of-states-initial-claims-yoy-rises	Number of States %YoY Initial Claims Rises	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+map-of-states-initial-claims-yoy-rises	Map of States %YoY Initial Claims Rises	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+continued-claims	Continued Claims	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+continued-claims-per-state	Continued Claims (Per State)	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+continued-claims-map	Continued Claims Map	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+number-of-states-continued-claims-yoy-rises	Number of States %YoY Continued Claims Rises	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+map-of-states-continued-claims-yoy-rises	Map of States %YoY Continued Claims Rises	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED séries por estado (51×)	~150 séries; ingestão semanal
+hires	Hires	People, Employment & Labor	Job Openings & Turnovers	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+population	Population	People, Employment & Labor	Population	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+michigan-consumer-sentiment-index	Michigan Consumer Sentiment Index (MCSI)	People, Employment & Labor	Sentiment	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+manufacturing-confidence-index	Manufacturing Confidence Index	People, Employment & Labor	Sentiment	macro	pro	🔑 grátis c/ chave	FRED BSCICP03USM665S (OECD)	ISM PMI é proprietário; usamos proxy OECD
+kc-fed-labor-market-conditions-index-level-indicator	KC Fed Labor Market Conditions Index, Level Indicator	People, Employment & Labor	Labor Indices	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+kc-fed-labor-market-conditions-index-momentum-indicator	KC Fed Labor Market Conditions Index, Momentum Indicator	People, Employment & Labor	Labor Indices	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+distribution-of-total-net-worth	Distribution of Total Net Worth	People, Employment & Labor	Income Distribution	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+distribution-of-total-assets	Distribution Of Total Assets	People, Employment & Labor	Income Distribution	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+distribution-of-total-nonfinancial-assets	Distribution of Total Nonfinancial Assets	People, Employment & Labor	Income Distribution	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+distribution-of-real-estate	Distribution of Real Estate	People, Employment & Labor	Income Distribution	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+industrial-production-indices	Industrial Production Indices	Production & Business	Production Indices	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+capacity-utilization	Capacity Utilization	Production & Business	Production Indices	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-business-inventories	Total Business Inventories	Production & Business	Business Activity	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+manufacturers-new-orders	Manufacturers' New Orders	Production & Business	Business Activity	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+inventories-sales-ratio	Inventories to Sales Ratio	Production & Business	Business Activity	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+total-vehicle-sales	Total Vehicle Sales	Production & Business	Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+real-manufacturing-and-trade-industries-sales	Real Manufacturing and Trade Industries Sales	Production & Business	Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+advance-sales-for-retail-and-food-services	Advance Sales For Retail and Food Services	Production & Business	Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+purchase-only-housing-price-index	Purchase-Only Housing Price Index	Real Estate	House Price Indices	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+zillow-home-value-index	Zillow Home Value Index (ZHVI)	Real Estate	House Price Indices	macro	pro	✅ grátis	Zillow Research CSV	
+house-prices-increased-reduced-count	House Prices Increased/Reduced Count	Real Estate	Housing Inventory	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+house-listing-prices	House Listing Prices	Real Estate	Housing Inventory	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+mortgage-rates	Mortgage Rates Average	Real Estate	Loans	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+delinquency-rate-on-real-estate-secured-loans	Delinquency Rate On Real Estate Secured Loans	Real Estate	Loans	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+net-percentage-of-domestic-banks-reporting-stronger-demand-for-real-estate-loans	Net Percentage Of Domestic Banks Reporting Stronger Demand For Real Estate Loans	Real Estate	Loans	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+sales-price-of-houses-sold	Sales Price of Houses Sold	Real Estate	Residential Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+sales-price-of-new-houses-sold	Sales Price of New Houses Sold	Real Estate	Residential Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+new-single-family-homes-sold	New Single Family Homes Sold	Real Estate	Residential Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+new-houses-for-sale-sold-ratio	New Houses For Sale/Sold Ratio	Real Estate	Residential Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+months-to-sell-new-home	Months To Sell A New Home	Real Estate	Residential Sales	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+housing-units-started	Housing Units Started	Real Estate	Housing Starts	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+housing-units-under-construction	Housing Units Under Construction	Real Estate	Housing Starts	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+homeownership-rate	Homeownership Rate	Real Estate	Other	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+owners-equity-real-estate-level	Owners' Equity Level in Real Estate	Real Estate	Other	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+rental-vacancy-rate	Rental Vacancy Rate	Real Estate	Other	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+furniture-home-furnishings-sales	Furniture & Home Furnishing Sales	Real Estate	Other	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+balance-sheet-of-households	Balance Sheet Of Households	Real Estate	Other	macro	pro	🔑 grátis c/ chave	FRED API (chave grátis)	
+price-by-political-regime	Price by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+political-regime-sleeves	Political Regime Sleeves	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+drawdown-by-political-regime	Drawdown by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+forward-returns-by-political-regime	Forward Returns by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-return-by-political-regime	Annual Returns by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-return-distribution-by-political-regime	Return Distribution by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+political-regime-exposure-sample	Political Regime Exposure in Sample	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+political-regime-excess-returns	Political Regime Excess Returns	Politics	Political Regimes	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-return-timeline-by-political-regime	Annual Return Timeline by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-sharpe-by-political-regime	Annual Sharpe by Political Regime	Politics	Political Regimes	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-return-vs-volatility-by-political-regime	Annual Return vs Volatility by Political Regime	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+political-regime-z-score-card	Political Regime Z-Score Card	Politics	Political Regimes	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+broad-control-change-forward-returns	Broad Control Change Forward Returns	Politics	Political Regimes	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+annual-return-by-presidential-cycle	Annual Returns by Presidential Cycle	Politics	Presidential Cycles	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+presidential-term-return-paths	Presidential Term Return Paths	Politics	Presidential Cycles	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+inauguration-event-study	Inauguration Event Study	Politics	Presidential Cycles	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+presidential-party-change-forward-return-distributions	Presidential Party Change Return Distributions	Politics	Presidential Cycles	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+presidential-term-sharpe-ratios	Presidential-Term Sharpe Ratios	Politics	Presidential Cycles	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+presidential-term-sharpe-by-regime	Presidential-Term Sharpe by Regime	Politics	Presidential Cycles	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+presidential-term-z-score-card	Presidential-Term Z-Score Card	Politics	Presidential Cycles	macro,tradfi	pro	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+house-senate-return-heatmap	House and Senate Return Heatmap	Politics	Congress	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+congress-control-change-forward-return-distributions	Congress Control Change Return Distributions	Politics	Congress	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+congress-chamber-change-forward-returns	Congressional Chamber Change Forward Returns	Politics	Congress	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+labor-and-rates-by-political-regime	Labor and Rates by Political Regime	Politics	Macro Backdrop	macro,tradfi	pro	🔑 grátis c/ chave	FRED + S&P 500 + tabela de regimes	
+growth-and-inflation-by-political-regime	Growth and Inflation by Political Regime	Politics	Macro Backdrop	macro,tradfi	pro	🔑 grátis c/ chave	FRED + S&P 500 + tabela de regimes	
+forward-returns-by-starting-macro-condition-and-regime	Forward Returns by Starting Macro Condition and Regime	Politics	Macro Backdrop	macro,tradfi	pro	🔑 grátis c/ chave	FRED + S&P 500 + tabela de regimes	
+recession-starts-by-presidential-cycle	Recession Starts by Presidential Cycle	Politics	Recessions	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+recession-start-timing-by-presidential-term	Recession Start Timing by Presidential Term	Politics	Recessions	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+recession-duration-vs-market-drawdown	Recession Duration vs Market Drawdown	Politics	Recessions	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+recovery-speed-after-recession-troughs	Recovery Speed After Recession Troughs	Politics	Recessions	macro,tradfi	standard	✅ grátis	S&P 500 (Shiller desde 1871 + Yahoo ^GSPC) + tabela estática presidentes/Congresso	estatística derivada
+risk-tradfi	Historical Risk Levels	Price Metric	Risk	tradfi	standard	✅ grátis	Yahoo chart API (não oficial) — índices, ações, ETFs, metais	modelo de risco nosso (bandas log)
+risk-colorcoded-tradfi	Price Color-Coded By Risk	Price Metric	Risk	tradfi	standard	✅ grátis	Yahoo chart API (não oficial) — índices, ações, ETFs, metais	modelo de risco nosso (bandas log)
+risk-time-tradfi	Time Spent In Risk Bands	Price Metric	Risk	tradfi	standard	✅ grátis	Yahoo chart API (não oficial) — índices, ações, ETFs, metais	modelo de risco nosso (bandas log)
+company-assets	Company Assets	Fundamentals	Balance Sheet	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+company-debt	Company Debt	Fundamentals	Balance Sheet	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+company-liabilities	Company Liabilities	Fundamentals	Balance Sheet	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+outstanding-shares	Outstanding Shares	Fundamentals	Basics	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+historical-market-capitalization	Historical Market Capitalization	Fundamentals	Basics	tradfi	standard	✅ grátis	EDGAR shares × Yahoo preço	
+historical-and-forward-looking-eps	Earnings-per-Share (EPS)	Fundamentals	Basics	tradfi	standard	🟡 parcial/aprox.	EDGAR (histórico)	forward/estimativas de analistas são pagas → só histórico
+earnings-yield	Earnings Yield	Fundamentals	Basics	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+historical-dividends	Historical Dividends	Fundamentals	Basics	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+historical-and-forward-looking-pe-ratio	Price-to-Earnings (PE) Ratio	Fundamentals	Ratios	tradfi	standard	🟡 parcial/aprox.	EDGAR (histórico)	forward/estimativas de analistas são pagas → só histórico
+pb-ratio	Price-to-Book (PB) Ratio	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+price-to-sales-ratio	Price-to-Sales (PS) Ratio	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+current-ratio	Current Ratio	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+quick-ratio	Quick Ratio	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+debt-to-assets-ratio	Debt-to-Assets Ratio	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+return-on-equity	Return On Equity (ROE)	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+return-on-assets	Return On Assets (ROA)	Fundamentals	Ratios	tradfi	standard	✅ grátis	SEC EDGAR companyfacts (XBRL) + Yahoo preço	só empresas dos EUA
+roi-during-sp-bear-market	ROI During S&P 500 Bear Markets	S&P Statistics	Return On Investment	tradfi,macro	standard	✅ grátis	Yahoo ^GSPC (desde 1928) + Shiller	
+roi-during-sp-bull-market	ROI During S&P 500 Bull Markets	S&P Statistics	Return On Investment	tradfi,macro	standard	✅ grátis	Yahoo ^GSPC (desde 1928) + Shiller	
+roi-after-yield-curve-inversion	ROI After Yield Curve Inversion	S&P Statistics	Return On Investment	tradfi,macro	pro	🔑 grátis c/ chave	Yahoo ^GSPC + FRED T10Y3M/T10Y2Y	
+roi-to-low-after-yield-curve-inversion	ROI To Low After Yield Curve Inversion	S&P Statistics	Return On Investment	tradfi,macro	pro	🔑 grátis c/ chave	Yahoo ^GSPC + FRED T10Y3M/T10Y2Y	
+sp500-dividend-yield	Dividend Yield	S&P Statistics	Yields	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-earnings-yield	Earnings Yield	S&P Statistics	Yields	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-trailing-pe-ratio	Trailing PE Ratio	S&P Statistics	Ratios	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-shiller-pe-ratio	Shiller PE/CAPE Ratio	S&P Statistics	Ratios	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-total-return-cape-ratio	Total Return CAPE Ratio	S&P Statistics	Ratios	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-excess-cape-yield	Excess CAPE Yield	S&P Statistics	Yields	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-real-price	Real Price	S&P Statistics	Real Values	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-real-dividends	Real Dividends	S&P Statistics	Real Values	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-real-earnings	Real Earnings	S&P Statistics	Real Values	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-real-total-return-price	Real Total Return Price	S&P Statistics	Real Values	tradfi,macro	standard	✅ grátis	Shiller ie_data.xls (mensal, desde 1871)	
+sp500-risk	S&P 500 Risk	S&P Statistics	Risk	tradfi,macro	standard	✅ grátis	Yahoo ^GSPC (desde 1928) + Shiller	
+sp500-time-spent-in-risk-bands	S&P 500 Time in Risk Bands	S&P Statistics	Risk	tradfi,macro	standard	✅ grátis	Yahoo ^GSPC (desde 1928) + Shiller	
+market-cap-logarithmic-regression	Total Crypto Market Cap & Trendline	Price Metric	Market Capitalization	crypto	lite	🟡 parcial/aprox.	Soma CapMrktCurUSD Coin Metrics Community (135 ativos) + CoinGecko global (atual)	TOTAL/TOTAL2/TOTAL3 aproximados; CoinGecko histórico global é pago
+market-cap-vs-fair-value	Total Crypto Valuation vs. Trendline	Price Metric	Market Capitalization	crypto	basic	🟡 parcial/aprox.	Soma CapMrktCurUSD Coin Metrics Community (135 ativos) + CoinGecko global (atual)	TOTAL/TOTAL2/TOTAL3 aproximados; CoinGecko histórico global é pago
+dominance	Dominance	Price Metric	Market Capitalization	crypto	basic	🟡 parcial/aprox.	Soma CapMrktCurUSD Coin Metrics Community (135 ativos) + CoinGecko global (atual)	TOTAL/TOTAL2/TOTAL3 aproximados; CoinGecko histórico global é pago
+ssr	Stablecoin Supply Ratio (SSR)	Price Metric	Market Capitalization	crypto	standard	✅ grátis	Coin Metrics BTC mcap + DefiLlama stablecoins (desde 2017)	
+altcoin-market-capitalizations	Altcoin Market Capitalizations	Price Metric	Market Capitalization	crypto	standard	🟡 parcial/aprox.	Soma CapMrktCurUSD Coin Metrics Community (135 ativos) + CoinGecko global (atual)	TOTAL/TOTAL2/TOTAL3 aproximados; CoinGecko histórico global é pago
+portfolios-weighted-by-market-cap	Portfolios Weighted By Market Cap	Price Metric	Market Capitalization	crypto	standard	✅ grátis	CoinGecko /coins/markets + Coin Metrics	
+heatmap	Crypto Heatmap	Price Metric	Market Capitalization	crypto	lite	✅ grátis	CoinGecko /coins/markets + Coin Metrics	
+market-capitalization-hypotheticals	Market Cap Hypotheticals	Price Metric	Market Capitalization	crypto	lite	✅ grátis	CoinGecko /coins/markets + Coin Metrics	
+risk	Historical Risk Levels	Price Metric	Risk	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD/ReferenceRate, Binance klines)	modelo de risco nosso — ver PLANO §4
+risk-colorcoded	Price Color Coded By Risk	Price Metric	Risk	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD/ReferenceRate, Binance klines)	modelo de risco nosso — ver PLANO §4
+risk-time	Time In Risk Bands	Price Metric	Risk	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD/ReferenceRate, Binance klines)	modelo de risco nosso — ver PLANO §4
+risk-levels	Current Risk Levels	Price Metric	Risk	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD/ReferenceRate, Binance klines)	modelo de risco nosso — ver PLANO §4
+asymmetric-quantile-regression-fan	Asymmetric Quantile Regression Fan	Price Metric	Logarithmic Regression	crypto	lite	✅ grátis	Preço BTC desde 2010 (Coin Metrics)	regressão log-log / quantílica nossa
+logarithmic-regression	(Legacy) Logarithmic Regression	Price Metric	Logarithmic Regression	crypto	lite	✅ grátis	Preço BTC desde 2010 (Coin Metrics)	regressão log-log / quantílica nossa
+fair-value-logarithmic-regression	(Legacy) Fair Value Logarithmic Regression	Price Metric	Logarithmic Regression	crypto	standard	✅ grátis	Preço BTC desde 2010 (Coin Metrics)	regressão log-log / quantílica nossa
+logarithmic-regression-rainbow	(Legacy) Logarithmic Regression Rainbow	Price Metric	Logarithmic Regression	crypto	standard	✅ grátis	Preço BTC desde 2010 (Coin Metrics)	regressão log-log / quantílica nossa
+running-roi	Running ROI	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+monthly-returns	Monthly Returns	Price Metric	Return On Investment	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+quarterly-returns	Quarterly Returns	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+average-daily-returns	Average Daily Returns	Price Metric	Return On Investment	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+monthly-average-roi	Monthly Average ROI	Price Metric	Return On Investment	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+historical-monthly-average-roi	Historical Monthly Average ROI	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+altcoin-season-index	Altcoin Season Index	Price Metric	Return On Investment	crypto	basic	✅ grátis	Preços diários top-N (Coin Metrics ReferenceRateUSD + Binance klines)	
+year-to-date-roi	Year-To-Date ROI	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-bands	ROI Bands	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-cycle-bottom	ROI After Cycle Bottom	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-bottom-comparison	ROI After Bottom (Multiple Coins)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-cycle-bottom-for-crypto-pairs	ROI After Bottom (Crypto Pairs)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-inception-comparison	ROI After Inception (Multiple Coins)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-inception-for-crypto-pairs	ROI After Inception (Crypto Pairs)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-cycle-peak	ROI After Cycle Peak	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-latest-cycle-peak	ROI After Latest Cycle Peak (Multiple Coins)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-latest-cycle-peak-for-crypto-pairs	ROI After Latest Cycle Peak (Crypto Pairs)	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-halving	ROI After Halving	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+roi-after-sub-cycle-bottom	ROI After Sub-Cycle Bottom	Price Metric	Return On Investment	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+qt-ending-bear-markets	QT Ending Bear Markets	Price Metric	Return On Investment	crypto	standard	🔑 grátis c/ chave	Preço + FRED WALCL	
+best-day-to-dca	Best Day To DCA	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+days-since-percentage-decline	Days Since Percentage Decline	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+days-since-percentage-gain	Days Since Percentage Gain	Price Metric	Return On Investment	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+moving-averages	Moving Averages	Price Metric	Moving Averages	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+bull-market-support-band	Bull Market Support Band (BMSB)	Price Metric	Moving Averages	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+cowen-corridor	Cowen Corridor	Price Metric	Moving Averages	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+short-term-bubble-risk	Short Term Bubble Risk	Price Metric	Moving Averages	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+color-coded-moving-average-strength	Color-Coded Moving Average Strength	Price Metric	Moving Averages	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+pi-cycle-bottom-top	Pi Cycle Bottom/Top	Price Metric	Moving Averages	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+above-below-ma	Coins Above/Below Moving Average	Price Metric	Moving Averages	crypto	standard	✅ grátis	Preços diários top-N (Coin Metrics ReferenceRateUSD + Binance klines)	
+sma-cycle-top-breakout	SMA Cycle-Top Breakout	Price Metric	Moving Averages	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+supertrend	Supertrend	Price Metric	Momentum	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+relative-strength-index	Relative Strength Index (RSI)	Price Metric	Technical Analysis	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+moving-average-convergence-divergence	Moving Average Convergence Divergence (MACD)	Price Metric	Technical Analysis	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+golden-death-crosses	Golden/Death Crosses	Price Metric	Technical Analysis	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+bollinger-bands	Bollinger Bands	Price Metric	Technical Analysis	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+advance-decline-ratios	Advance Decline Ratios	Price Metric	Advances & Declines	crypto	standard	✅ grátis	Preços diários top-N (Coin Metrics ReferenceRateUSD + Binance klines)	
+advance-decline-index	Advance Decline Index (ADI)	Price Metric	Advances & Declines	crypto	standard	✅ grátis	Preços diários top-N (Coin Metrics ReferenceRateUSD + Binance klines)	
+absolute-breadth-index	Absolute Breadth Index (ABI)	Price Metric	Advances & Declines	crypto	standard	✅ grátis	Preços diários top-N (Coin Metrics ReferenceRateUSD + Binance klines)	
+fear-greed-index	Fear & Greed Index	Price Metric	Other	crypto	basic	✅ grátis	alternative.me (histórico completo desde 2018)	
+does-it-bleed	Does It Bleed	Price Metric	Other	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+btc-vs-dxy	BTC vs. DXY	Price Metric	Other	crypto	standard	✅ grátis	Preço BTC + Yahoo DXY	
+price-drawdown-ath	Price Drawdown From ATH	Price Metric	Other	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+correlation-coefficients	Correlation Coefficients	Price Metric	Other	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+volatility	Volatility	Price Metric	Other	crypto,tradfi	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+benfords-law	Benford's Law	Price Metric	Other	crypto,tradfi	basic	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+price-milestone-crossings	Price Milestone Crossings	Price Metric	Other	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+cycles-deviation	Cycles Deviation	Price Metric	Other	crypto	standard	✅ grátis	Preço (Coin Metrics PriceUSD desde 2010, Binance klines)	cálculo puro sobre preço
+hodl-waves	HODL Waves	On-Chain	Supply	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+rhodl-waves	RHODL Waves	On-Chain	Supply	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+rhodl-ratio	RHODL Ratio	On-Chain	Supply	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+supply-in-profit	Supply In Profit Or Loss	On-Chain	Supply	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+supply-eth-btc	Ethereum Supply Dynamics vs Bitcoin	On-Chain	Supply	crypto	standard	✅ grátis	Coin Metrics Community SplyCur + ultrasound.money	
+supply-revived	Supply Revived	On-Chain	Supply	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+utxo-supply-distribution	UTxO Supply Distribution	On-Chain	Supply	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+utxo-age-distribution	UTxO Age Distribution	On-Chain	Supply	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+supply-burnt	Ethereum Supply Burnt	On-Chain	Supply	crypto	standard	✅ grátis	Coin Metrics community (emissão − variação da oferta)	
+issuance	Supply Issued & Inflation	On-Chain	Supply	crypto	standard	✅ grátis	Coin Metrics Community SplyCur/IssTotNtv	
+puell-multiple	Puell Multiple	On-Chain	Supply	crypto	standard	✅ grátis	Coin Metrics Community IssTotUSD	Puell = IssTotUSD / SMA365
+stock-to-flow	Stock to Flow (S2F)	On-Chain	Supply	crypto	standard	✅ grátis	Coin Metrics Community SplyCur/IssTotNtv	
+address-activity	Address Activity	On-Chain	Addresses	crypto	standard	✅ grátis	Coin Metrics Community AdrActCnt	
+holder-count-distribution	Address Count by Balance	On-Chain	Addresses	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+holder-balance-distribution	Supply by Address Balance	On-Chain	Addresses	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+sopr	Spent Output Profit Ratio (SOPR)	On-Chain	Valuation	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+mvrv	Market Value to Realized Value (MVRV)	On-Chain	Valuation	crypto	standard	✅ grátis	Coin Metrics Community CapMVRVCur	
+mvrv-z-score	Market Value Realized Value Z-Score (MVRV Z-Score)	On-Chain	Valuation	crypto	standard	✅ grátis	Coin Metrics Community CapMVRVCur + CapMrktCurUSD	realised cap = mcap/MVRV; Z = (mcap−rcap)/std(mcap)
+nupl	Net Unrealized Profit/Loss (NUPL)	On-Chain	Valuation	crypto	standard	✅ grátis	Coin Metrics Community CapMVRVCur	NUPL = 1 − 1/MVRV
+nvt	Network Value to Transactions (NVT)	On-Chain	Valuation	crypto	standard	🟡 parcial/aprox.	blockchain.com estimated-transaction-volume-usd (só BTC)	TxTfrValAdjUSD é pro no CM
+rvts	Realized Network Value to Transaction Signal (RVTS)	On-Chain	Valuation	crypto	standard	🟡 parcial/aprox.	blockchain.com estimated-transaction-volume-usd (só BTC)	TxTfrValAdjUSD é pro no CM
+transfer-count-statistics	Transfer Count Statistics	On-Chain	Transactions	crypto	standard	✅ grátis	Coin Metrics Community TxCnt/TxTfrCnt	
+whale-transactions	Whale Transactions	On-Chain	Transactions	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+transfer-volume	Transfer Volume	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	blockchain.com estimated-transaction-volume-usd (só BTC)	TxTfrValAdjUSD é pro no CM
+transaction-fees	Transaction Fees	On-Chain	Transactions	crypto	standard	✅ grátis	Coin Metrics Community FeeTotNtv × PriceUSD	
+velocity	Velocity	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	blockchain.com estimated-transaction-volume-usd (só BTC)	TxTfrValAdjUSD é pro no CM
+coin-days-destroyed	Coin Days Destroyed	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+coin-days-destroyed90d	90D Coin Days Destroyed	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+value-days-destroyed	Value Days Destroyed Multiple	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	VDD = CDD×preço/…; dormancy = CDD/volume; liveliness = ΣCDD/Σ(supply·dias)
+terminal-price	Terminal Price	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	
+dormancy	Dormancy	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	VDD = CDD×preço/…; dormancy = CDD/volume; liveliness = ΣCDD/Σ(supply·dias)
+liveliness	Liveliness	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	BGeometrics bitcoin-data.com, plano grátis (últimos 4 anos, 15 pedidos/dia); histórico completo no plano ~8$/mês	VDD = CDD×preço/…; dormancy = CDD/volume; liveliness = ΣCDD/Σ(supply·dias)
+gas	Gas Statistics	On-Chain	Transactions	crypto	standard	🟡 parcial/aprox.	Coin Metrics community (comissões por transação; sem preço em gwei)	
+block	Block Statistics	On-Chain	Mining	crypto	standard	✅ grátis	mempool.space / blockchain.com	
+miner-revenue	Miner Revenue	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community HashRate/IssTotUSD/FeeTotUSD + blockchain.com	
+hash-rate	Hash Rate	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community HashRate/IssTotUSD/FeeTotUSD + blockchain.com	
+hash-ribbons	Hash Ribbons	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community HashRate/IssTotUSD/FeeTotUSD + blockchain.com	
+hash-over-price	Hash Rate Divided By Price	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community HashRate/IssTotUSD/FeeTotUSD + blockchain.com	
+mcap-thermocap	MarketCap To ThermoCap Ratio (MCTC)	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community	thermocap = Σ(IssTotUSD+FeeTotUSD) acumulado desde o génesis
+rcap-thermocap	Realized MarketCap To ThermoCap Ratio (RCTC)	On-Chain	Mining	crypto	standard	✅ grátis	Coin Metrics Community	thermocap = Σ(IssTotUSD+FeeTotUSD) acumulado desde o génesis
+minercap-thermocap	MinerCap To ThermoCap Ratio (mCTC)	On-Chain	Mining	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+momr	Miner Outflow To Miner Revenue (MOMR)	On-Chain	Mining	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-supply	Supply Held By Exchanges	On-Chain	Exchanges	crypto	standard	✅ grátis	Coin Metrics Community SplyExNtv/FlowInExNtv/FlowOutExNtv	
+exchange-flow	Supply Flow To Exchanges	On-Chain	Exchanges	crypto	standard	✅ grátis	Coin Metrics Community SplyExNtv/FlowInExNtv/FlowOutExNtv	
+transfers-to-exchanges	Transfer Flow To Exchanges	On-Chain	Exchanges	crypto	standard	🟡 parcial/aprox.	Coin Metrics Community fluxos (contagens são pro)	
+minerflow-exchanges	Miner Flow To Exchanges	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-whale-ratio	Exchange Whale Ratio	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-inflow-cdd	Exchange Inflow CDD	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-inflow-supply-distribution-bands	Exchange Inflow Supply Bands	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-inflow-age-distribution-bands	Exchange Inflow Age Bands	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-inflow-top10-mean-total	Exchange Inflow Top 10 / Total / Mean	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+exchange-outflow-top10-mean-total	Exchange Outflow Top 10 / Total / Mean	On-Chain	Exchanges	crypto	standard	❌ pago/indisponível	Glassnode / CryptoQuant / Coin Metrics Pro	requer dados UTXO por idade/entidade; alternativa: nó Bitcoin próprio + indexador (fase futura)
+futures-open-interest	Open Interest Of Crypto Futures	Derivatives	Open Interest & Volume	crypto	standard	⏳ a partir de agora	Binance/Bybit/OKX APIs públicas (~30 dias de histórico)	acumulamos diariamente; CoinGlass pago para histórico longo
+options-open-interest	Open Interest Of Crypto Options	Derivatives	Open Interest & Volume	crypto	standard	⏳ a partir de agora	Deribit get_book_summary_by_currency (atual)	
+long-short-ratios	Long/Short Ratios	Derivatives	Futures Positioning	crypto	standard	⏳ a partir de agora	Binance/Bybit/OKX APIs públicas (~30 dias de histórico)	acumulamos diariamente; CoinGlass pago para histórico longo
+long-short-percent	Long/Short Percentages	Derivatives	Futures Positioning	crypto	standard	⏳ a partir de agora	Binance/Bybit/OKX APIs públicas (~30 dias de histórico)	acumulamos diariamente; CoinGlass pago para histórico longo
+google-trends-bitcoin	Google Trends (Bitcoin)	Social Media	Google Trends	crypto	standard	🟡 parcial/aprox.	Google Trends (não oficial, pytrends/CSV) — API oficial só alpha por convite	semanal, reescalado 0–100
+app-ranking-coinbase	App Ranking (Coinbase)	Social Media	App Stores	crypto	standard	⏳ a partir de agora	Apple iTunes RSS top-free finance (atual)	histórico pago (AppTweak)
+youtube-subscribers	YouTube Subscribers	Social Media	YouTube	crypto	standard	⏳ a partir de agora	YouTube Data API v3 (chave grátis, só valor atual)	
+youtube-views	YouTube Views	Social Media	YouTube	crypto	standard	⏳ a partir de agora	YouTube Data API v3 (chave grátis, só valor atual)	
+x-followers-analysts	X Followers (Analysts)	Social Media	X	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+x-followers-exchanges	X Followers (Exchanges)	Social Media	X	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+x-followers-layer1s	X Followers (Layer 1s)	Social Media	X	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+x-posts	X Posts	Social Media	X	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+wikipedia-page-views	Wikipedia Page Views	Social Media	Wikipedia	crypto	standard	✅ grátis	Wikimedia pageviews API (desde 2015)	
+social-volume	Social Volume	Social Media	General	crypto	standard	❌ pago/indisponível	Santiment (pago)	
+social-dominance	Social Dominance	Social Media	General	crypto	standard	❌ pago/indisponível	Santiment (pago)	
+sentiment-metrics	Sentiment Metrics	Social Media	Sentiment	crypto	standard	❌ pago/indisponível	Santiment (pago)	
+x-followers-marketplaces	X Followers (Marketplaces)	NFT	Social Media	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+x-followers-nft-projects	X Followers (NFT Projects)	NFT	Social Media	crypto	standard	❌ pago/indisponível	X API (pago, sem histórico)	
+wikipedia-nft-pageviews	Wikipedia NFT Page Views	NFT	Social Media	crypto	standard	✅ grátis	Wikimedia pageviews API (desde 2015)	
+employment-recession-risk	Employment Recession Risk	Risk	Recession Risk	macro	pro	✅ grátis	FRED (PAYEMS, UNRATE, ICSA, CCSA, AWHMAN)	secção Risk do ITC
+national-income-and-product-recession-risk	National Income And Product Recession Risk	Risk	Recession Risk	macro	pro	✅ grátis	FRED (GDPC1, W875RX1)	secção Risk do ITC
+production-and-business-recession-risk	Production And Business Recession Risk	Risk	Recession Risk	macro	pro	✅ grátis	FRED (INDPRO, CMRMTSPL)	secção Risk do ITC
+interest-rates-recession-risk	Interest Rates Recession Risk	Risk	Recession Risk	macro	pro	✅ grátis	FRED (T10Y3M, T10Y2Y)	secção Risk do ITC
+credit-spread-risk	Credit Spread Risk	Risk	Credit Risk	macro	pro	✅ grátis	FRED (BAA10Y, BAA, GS10)	secção Risk do ITC
+total-market-cap-risk	Total Market Cap Risk	Price Metric	Risk	crypto	pro	✅ grátis	Coin Metrics	secção Risk do ITC
+crypto-social-risk	Crypto Social Risk	Risk	Social Risk	crypto	pro	✅ grátis	Wikimedia pageviews + alternative.me	secção Risk do ITC
+stocks-social-risk	Stocks Social Risk	Risk	Social Risk	tradfi	pro	✅ grátis	Wikimedia pageviews	secção Risk do ITC
+metals-social-risk	Metals Social Risk	Risk	Social Risk	tradfi	pro	✅ grátis	Wikimedia pageviews	secção Risk do ITC

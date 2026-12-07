@@ -24,7 +24,7 @@ export function CurrencySelector() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-sm">
+        <Button variant="ghost" size="icon" className="hit-slop h-9 w-9 rounded-sm">
           <Icon className="h-4 w-4" />
           <span className="sr-only">Mudar moeda</span>
         </Button>

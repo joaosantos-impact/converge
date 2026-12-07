@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <article className="max-w-3xl mx-auto px-6 py-16">
         <p className="text-[11px] text-white/30 uppercase tracking-[0.2em] mb-4">Legal</p>
         <h1 className="text-3xl font-light tracking-tight mb-2">Política de Privacidade</h1>
-        <p className="text-sm text-white/30 mb-12">Última atualização: Fevereiro 2026</p>
+        <p className="text-sm text-white/30 mb-12">Última atualização: Dezembro 2026</p>
 
         <div className="space-y-8 text-sm text-white/50 leading-relaxed">
           <section>
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-base font-medium text-white/80 mb-3">2. Como Utilizamos a Informação</h2>
-            <p>A informação recolhida é utilizada exclusivamente para fornecer o serviço de tracking de portfolio: consultar saldos e trades nas tuas exchanges, agregar dados, calcular impostos e gerar relatórios. Nunca vendemos, partilhamos ou cedemos os teus dados a terceiros.</p>
+            <p>A informação recolhida é utilizada exclusivamente para fornecer o serviço de tracking de portfolio: consultar saldos e trades nas tuas exchanges e agregar esses dados no teu portfolio. Nunca vendemos, partilhamos ou cedemos os teus dados a terceiros.</p>
           </section>
 
           <section>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-base font-medium text-white/80 mb-3">4. Partilha de Dados</h2>
-            <p>Não partilhamos os teus dados pessoais com terceiros. A funcionalidade de portfolio sharing é voluntária e controlada por ti — podes ativar ou revogar o link de partilha a qualquer momento. O link partilhado apresenta dados agregados sem revelar API keys ou informações sensíveis.</p>
+            <p>Não partilhamos os teus dados pessoais com terceiros. O teu portfolio é privado e só é visível para ti.</p>
           </section>
 
           <section>

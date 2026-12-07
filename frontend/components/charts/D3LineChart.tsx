@@ -1,5 +1,6 @@
 'use client';
 
+import { MONEY_LOCALE } from '@/lib/format';
 import { useEffect, useMemo, useRef, useId } from 'react';
 import * as d3 from 'd3';
 import { createD3Tooltip } from '@/lib/d3-tooltip';
@@ -45,7 +46,7 @@ export function D3LineChart({
   seriesLabels = EMPTY_LABELS,
   seriesColors = EMPTY_COLORS,
   height = 260,
-  formatValue = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+  formatValue = (v) => v.toLocaleString(MONEY_LOCALE, { maximumFractionDigits: 0 }),
   formatLabel = (x) => x,
   showMax = false,
   showArea = false,
@@ -144,7 +145,7 @@ export function D3LineChart({
         .attr('cy', (d) => yScale((d as { y: number }).y))
         .attr('r', 3)
         .attr('fill', color)
-        .attr('stroke', 'hsl(var(--background))')
+        .style('stroke', 'var(--card)')
         .attr('stroke-width', 1.5)
         .style('cursor', 'pointer')
         .on('mouseover', function (event, d) {

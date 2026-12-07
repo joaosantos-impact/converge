@@ -1,11 +1,13 @@
 'use client';
+import { formatPercent } from '@/lib/format';
 
+import { formatQuantity } from '@/lib/format';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PortfolioSkeleton } from '@/components/skeletons';
 import {
   Table,
   TableBody,
@@ -21,7 +23,6 @@ import { useAutoSync } from '@/hooks/use-auto-sync';
 import { useExchangeAccounts } from '@/hooks/use-exchange-accounts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AssetIcon } from '@/components/AssetIcon';
-import { toast } from 'sonner';
 import { FadeIn } from '@/components/animations';
 import { D3PieChart, D3BarChart } from '@/components/charts';
 import { Onboarding } from '@/components/Onboarding';
@@ -110,7 +111,6 @@ export default function PortfolioPage() {
   });
 
   const [onboardingJustCompleted, setOnboardingJustCompleted] = useState(false);
-  const [sharing, setSharing] = useState(false);
 
   const loading = portfolioLoading || sessionPending;
   const assets = useMemo(() => {
@@ -140,12 +140,16 @@ export default function PortfolioPage() {
     };
   }, [portfolio?.pagination, assetFilter, assets.length]);
 
+  // Only once both requests have succeeded (a failed request is not "no accounts"), and only for an empty portfolio.
   const showOnboarding = !!(
     !accountsLoading &&
     !accountsFetching &&
     !userLoading &&
+    accounts !== undefined &&
+    currentUser &&
     accountsCount === 0 &&
-    !currentUser?.onboardingCompleted &&
+    (portfolioAll?.balances?.length ?? 0) === 0 &&
+    !currentUser.onboardingCompleted &&
     !onboardingJustCompleted
   );
 
@@ -169,28 +173,6 @@ export default function PortfolioPage() {
     return { allocationData, allocationTotal: total, barChartData };
   }, [portfolioAll, assetFilter]);
 
-  const handleShare = async () => {
-    if (!portfolio?.balances?.length) {
-      toast.error('Adiciona pelo menos uma integração primeiro');
-      return;
-    }
-    setSharing(true);
-    try {
-      const response = await fetch('/api/portfolio/share', { method: 'POST' });
-      if (response.ok) {
-        const data = await response.json();
-        await navigator.clipboard.writeText(data.shareUrl);
-        toast.success('Link copiado!');
-      } else {
-        toast.error('Erro ao gerar link');
-      }
-    } catch {
-      toast.error('Erro ao partilhar');
-    } finally {
-      setSharing(false);
-    }
-  };
-
   const handleOnboardingComplete = async () => {
     await fetch('/api/user/onboarding-completed', { method: 'PATCH' });
     setOnboardingJustCompleted(true);
@@ -213,33 +195,11 @@ export default function PortfolioPage() {
     );
   }
 
-  if (loading && !portfolio?.balances?.length) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[400px] flex items-center justify-center">
-          <div className="w-5 h-5 border-2 border-muted-foreground/20 border-t-muted-foreground animate-spin" />
-        </Skeleton>
-      </div>
-    );
-  }
+  if (loading && !portfolio?.balances?.length) return <PortfolioSkeleton />;
 
   if (!portfolio?.balances?.length && !showSyncing) {
     return (
       <div className="space-y-6">
-        <FadeIn>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-medium tracking-tight">Portfolio</h1>
-              <p className="text-sm text-muted-foreground">Todos os teus assets agregados</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button onClick={handleShare} variant="outline" size="sm" disabled aria-label="Partilhar portfolio">
-                Partilhar
-              </Button>
-            </div>
-          </div>
-        </FadeIn>
         <FadeIn delay={0.05}>
           <div className="border border-border bg-card flex flex-col items-center justify-center py-16 text-center">
             {showSyncing ? (
@@ -270,8 +230,12 @@ export default function PortfolioPage() {
       <FadeIn>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl font-medium tracking-tight">Portfolio</h1>
-            <p className="text-sm text-muted-foreground">Todos os teus assets agregados</p>
+            <p className="text-3xl font-semibold tracking-tight tabular-nums" aria-label="Valor total">
+              {portfolio ? formatValue(portfolio.totalValue) : '—'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {portfolio ? `${portfolio.pagination.total} assets em ${portfolio.exchanges.length} ${portfolio.exchanges.length === 1 ? 'exchange' : 'exchanges'}` : '\u00a0'}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1 p-0.5 bg-muted rounded-none">
@@ -298,9 +262,6 @@ export default function PortfolioPage() {
                 Gráfico
               </button>
             </div>
-            <Button onClick={handleShare} variant="outline" size="sm" disabled={sharing} aria-label="Partilhar portfolio">
-              {sharing ? <div className="w-3.5 h-3.5 border-2 border-muted-foreground/30 border-t-muted-foreground animate-spin" /> : 'Partilhar'}
-            </Button>
           </div>
         </div>
       </FadeIn>
@@ -342,7 +303,7 @@ export default function PortfolioPage() {
                           width={220}
                           height={220}
                           innerRadius={50}
-                          formatValue={(v) => `${v.toFixed(1)}%`}
+                          formatValue={(v) => formatPercent(v)}
                         />
                       </div>
                       <div className="flex-1 w-full space-y-1.5 min-w-0">
@@ -360,7 +321,7 @@ export default function PortfolioPage() {
                               )}
                               <span className="text-sm font-medium truncate">{item.label}</span>
                             </div>
-                            <span className="text-sm font-medium shrink-0">{item.value.toFixed(1)}%</span>
+                            <span className="text-sm font-medium shrink-0">{formatPercent(item.value)}</span>
                           </div>
                         ))}
                       </div>
@@ -448,21 +409,21 @@ export default function PortfolioPage() {
                       <TableCell className="hidden sm:table-cell group-hover:bg-muted/50 transition-colors">
                         <div className="flex items-center gap-1">
                           {asset.exchanges.slice(0, 3).map((ex) => (
-                            <span key={ex} className="text-[10px] px-1.5 py-0.5 bg-muted text-muted-foreground capitalize">{ex}</span>
+                            <span key={ex} className="text-[11px] px-1.5 py-0.5 border border-border text-foreground/80 capitalize">{ex}</span>
                           ))}
                           {asset.exchanges.length > 3 && <span className="text-[10px] text-muted-foreground">+{asset.exchanges.length - 3}</span>}
                         </div>
                       </TableCell>
                       <TableCell className="text-right text-sm text-muted-foreground hidden md:table-cell group-hover:bg-muted/50 transition-colors">
-                        {asset.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                        {formatQuantity(asset.totalAmount)}
                       </TableCell>
                       <TableCell className="text-right text-sm text-muted-foreground hidden sm:table-cell group-hover:bg-muted/50 transition-colors">{formatPrice(asset.price)}</TableCell>
                       <TableCell className="text-right hidden lg:table-cell group-hover:bg-muted/50 transition-colors">
                         <div className="flex items-center justify-end gap-2">
-                          <div className="w-16 h-1 bg-muted">
-                            <div className="h-full bg-foreground/30" style={{ width: `${Math.min(asset.percentOfPortfolio, 100)}%` }} />
+                          <div className="w-16 h-1.5 bg-muted">
+                            <div className="h-full bg-primary" style={{ width: `${Math.min(asset.percentOfPortfolio, 100)}%` }} />
                           </div>
-                          <span className="text-xs text-muted-foreground w-10 text-right">{asset.percentOfPortfolio.toFixed(1)}%</span>
+                          <span className="text-xs text-muted-foreground w-10 text-right">{formatPercent(asset.percentOfPortfolio)}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-4 group-hover:bg-muted/50 transition-colors">

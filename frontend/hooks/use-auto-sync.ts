@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { newIdempotencyKey, postIdempotent } from '@/lib/idempotency';
 
 /**
  * Auto-sync hook — lightweight client-side sync coordinator.
@@ -93,7 +94,9 @@ export function useAutoSync(options?: { pollFast?: boolean }) {
     setState((prev) => ({ ...prev, syncing: true, error: null }));
     let body: { status?: string; error?: string; message?: string } = {};
     try {
-      const res = await fetch('/api/sync', { method: 'POST' });
+      // One key per click: if the request is retried after a dropped connection, the server
+      // answers with the first result instead of queueing a second sync.
+      const res = await postIdempotent('/api/sync', undefined, newIdempotencyKey());
       body = await res.json().catch(() => ({}));
       if (!mountedRef.current) return { ok: false };
       if (res.ok) {

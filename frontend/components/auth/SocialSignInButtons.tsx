@@ -38,7 +38,7 @@ export function SocialSignInButtons({
   };
 
   const btnClass =
-    "w-full h-11 font-medium cursor-pointer !bg-white hover:!bg-gray-100 !text-neutral-900 !border-neutral-200 border";
+    "w-full h-11 font-medium cursor-pointer border !border-white/15 !bg-white/[0.04] hover:!bg-white/[0.08] !text-white";
 
   return (
     <div className="grid gap-2">
@@ -50,7 +50,7 @@ export function SocialSignInButtons({
         disabled={disabled || !!socialLoading}
       >
         {socialLoading === "google" ? (
-          <div className="w-4 h-4 border-2 border-neutral-400 border-t-neutral-900 animate-spin" />
+          <div className="w-4 h-4 border-2 border-white/30 border-t-white animate-spin" />
         ) : (
           <SiGoogle className="shrink-0" size={20} color="default" />
         )}

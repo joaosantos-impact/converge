@@ -37,12 +37,12 @@ export const metadata: Metadata = {
     default: "Converge - Crypto Portfolio Tracker",
     template: "%s | Converge",
   },
-  description: "Cálculo de impostos e tracking de portfolio crypto em múltiplas exchanges. Performance, relatórios fiscais e mais.",
+  description: "O teu portfolio crypto de todas as exchanges num só sítio, e as métricas de mercado para decidir quando comprar e vender.",
   manifest: "/manifest.json",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://converge.pt"),
   openGraph: {
     title: "Converge - Crypto Portfolio Tracker",
-    description: "Cálculo de impostos e tracking de portfolio crypto em múltiplas exchanges.",
+    description: "O teu portfolio crypto de todas as exchanges e as métricas de mercado num só sítio.",
     url: "/",
     siteName: "Converge",
     locale: "pt_PT",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Converge - Crypto Portfolio Tracker",
-    description: "Cálculo de impostos e tracking de portfolio crypto em múltiplas exchanges.",
+    description: "O teu portfolio crypto de todas as exchanges e as métricas de mercado num só sítio.",
   },
   robots: {
     index: true,
@@ -74,6 +74,8 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  // Draw under the notch and home indicator; layouts pad with env(safe-area-inset-*).
+  viewportFit: "cover",
   maximumScale: 5,
   userScalable: true,
 };
@@ -99,7 +101,7 @@ export default function RootLayout({
           }}
         />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.svg" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
@@ -109,20 +111,13 @@ export default function RootLayout({
           <Toaster />
         </Providers>
         <Script
-          id="sw-register"
+          id="sw-unregister"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js').then(
-                    function(registration) {
-                      console.log('ServiceWorker registration successful');
-                    },
-                    function(err) {
-                      console.log('ServiceWorker registration failed: ', err);
-                    }
-                  );
+                navigator.serviceWorker.getRegistrations().then(function(regs) {
+                  regs.forEach(function(r) { r.unregister(); });
                 });
               }
             `,

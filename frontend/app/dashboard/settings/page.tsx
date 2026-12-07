@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
+import { FormSkeleton } from '@/components/skeletons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Select,
@@ -37,18 +36,17 @@ import {
 import { useSession, signOut, updateUser } from '@/lib/auth-client';
 import { useCurrency } from '@/app/providers';
 import { useTheme } from 'next-themes';
-import { useNotifications } from '@/lib/notifications';
 import { TwoFactorSetup } from '@/components/TwoFactorSetup';
 import { toast } from 'sonner';
 import { FadeIn } from '@/components/animations';
 import { Camera, Loader2 } from 'lucide-react';
+import { initialsOf } from '@/lib/use-hydrated';
 
 export default function SettingsPage() {
   const { data: session, isPending, refetch } = useSession();
   const router = useRouter();
   const { currency, setCurrency } = useCurrency();
   const { theme, setTheme } = useTheme();
-  const { isSupported, isGranted, isDenied, requestPermission } = useNotifications();
   const [loading, setLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -64,20 +62,6 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
   
-  // Notifications — persisted in localStorage
-  const [notificationSettings, setNotificationSettings] = useState({
-    portfolioUpdates: true,
-  });
-
-  // Load persisted notification settings
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = localStorage.getItem('converge-notification-prefs');
-      if (saved) setNotificationSettings(JSON.parse(saved));
-    } catch { /* ignore */ }
-  }, []);
-
   useEffect(() => {
     if (isPending) return;
     if (!session) {
@@ -122,7 +106,6 @@ export default function SettingsPage() {
   };
 
   const [signingOut, setSigningOut] = useState(false);
-  const [enablingNotifs, setEnablingNotifs] = useState(false);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -172,41 +155,12 @@ export default function SettingsPage() {
     }
   };
 
-  const handleEnableNotifications = async () => {
-    setEnablingNotifs(true);
-    try {
-      const granted = await requestPermission();
-      if (granted) {
-        toast.success('Notificações ativadas');
-      } else {
-        toast.error('Permissão negada');
-      }
-    } finally {
-      setEnablingNotifs(false);
-    }
-  };
-
   if (isPending || loading) {
-    return (
-      <div className="space-y-6 max-w-xl mx-auto">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[400px] flex items-center justify-center">
-          <div className="w-5 h-5 border-2 border-muted-foreground/20 border-t-muted-foreground animate-spin" />
-        </Skeleton>
-      </div>
-    );
+    return <FormSkeleton />;
   }
 
   return (
-    <div className="space-y-8 max-w-2xl mx-auto">
-      {/* Header */}
-      <FadeIn>
-        <div>
-          <h1 className="text-xl font-medium tracking-tight">Definições</h1>
-          <p className="text-sm text-muted-foreground">Conta e preferências</p>
-        </div>
-      </FadeIn>
-
+    <div className="w-full max-w-3xl space-y-8">
       {/* Profile card - photo left, info right */}
       <FadeIn>
         <section className="border border-border bg-card">
@@ -217,7 +171,7 @@ export default function SettingsPage() {
                 <Avatar className="size-full rounded-sm [&>img]:object-cover">
                   <AvatarImage src={profileImageUrl || undefined} alt="" referrerPolicy="no-referrer" />
                   <AvatarFallback className="rounded-sm text-lg font-medium bg-muted">
-                    {(profileName || session?.user?.email || '?').slice(0, 2).toUpperCase()}
+                    {initialsOf(profileName || session?.user?.email || '?')}
                   </AvatarFallback>
                 </Avatar>
                 <input
@@ -277,7 +231,6 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Password</p>
-              <p className="text-xs text-muted-foreground">Alterar password de acesso</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>
               Alterar
@@ -299,7 +252,6 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Moeda</p>
-              <p className="text-xs text-muted-foreground">Moeda de exibição</p>
             </div>
             <Select value={currency} onValueChange={(v) => setCurrency(v as 'USD' | 'EUR' | 'BTC')}>
               <SelectTrigger className="w-24">
@@ -318,7 +270,6 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Tema</p>
-              <p className="text-xs text-muted-foreground">Claro ou escuro</p>
             </div>
             <Select value={theme ?? 'dark'} onValueChange={setTheme}>
               <SelectTrigger className="w-28">
@@ -331,36 +282,6 @@ export default function SettingsPage() {
               </SelectContent>
             </Select>
           </div>
-        </div>
-      </section>
-
-      {/* Notifications */}
-      <section className="space-y-4">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Notificações</h2>
-        
-        <div className="p-4 border border-border bg-card space-y-4">
-          {!isSupported ? (
-            <p className="text-sm text-muted-foreground">Browser não suporta notificações.</p>
-          ) : isDenied ? (
-            <p className="text-sm text-muted-foreground">Notificações bloqueadas. Ativa nas definições do browser.</p>
-          ) : !isGranted ? (
-            <div className="flex items-center justify-between">
-              <p className="text-sm">Ativar notificações push</p>
-              <Button size="sm" onClick={handleEnableNotifications} disabled={enablingNotifs}>
-                {enablingNotifs ? <div className="w-4 h-4 border-2 border-background/30 border-t-background animate-spin" /> : 'Ativar'}
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <p className="text-sm">Atualizações do portfolio</p>
-                <Switch 
-                  checked={notificationSettings.portfolioUpdates}
-                  onCheckedChange={(c) => { const next = {...notificationSettings, portfolioUpdates: c}; setNotificationSettings(next); localStorage.setItem('converge-notification-prefs', JSON.stringify(next)); }}
-                />
-              </div>
-            </>
-          )}
         </div>
       </section>
 

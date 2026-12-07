@@ -31,7 +31,6 @@ const POPULAR_EXCHANGES = INTEGRATIONS.filter(i =>
 export function Onboarding({ userName, onComplete }: OnboardingProps) {
   const [step, setStep] = useState<Step>('welcome');
   const [currency, setCurrency] = useState('EUR');
-  const [country, setCountry] = useState('PT');
   const [selectedIntegration, setSelectedIntegration] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
 
@@ -79,7 +78,6 @@ export function Onboarding({ userName, onComplete }: OnboardingProps) {
 
   const savePreferences = () => {
     localStorage.setItem('preferred-currency', currency);
-    localStorage.setItem('user-country', country);
     setStep('integration');
   };
 
@@ -91,8 +89,8 @@ export function Onboarding({ userName, onComplete }: OnboardingProps) {
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex items-center justify-center p-4">
-      {/* Fixed size container for consistent layout */}
-      <div className="w-full max-w-lg flex flex-col h-[90dvh] max-h-[600px]">
+      {/* Grows with its step (up to the screen height), so short steps have no empty gap */}
+      <div className="w-full max-w-lg flex flex-col min-h-[420px] max-h-[90dvh]">
 
         {/* Top bar: step indicator + skip/close button */}
         <div className="flex items-center gap-3 mb-6 shrink-0">
@@ -131,7 +129,7 @@ export function Onboarding({ userName, onComplete }: OnboardingProps) {
 
                 <div className="space-y-3">
                   {[
-                    { n: '01', t: 'Preferências', d: 'Moeda e país para cálculos fiscais' },
+                    { n: '01', t: 'Preferências', d: 'Moeda de exibição' },
                     { n: '02', t: 'Ligar conta', d: 'Importa os teus dados automaticamente' },
                     { n: '03', t: 'Pronto', d: 'Começa a acompanhar o teu portfolio' },
                   ].map(item => (
@@ -166,24 +164,6 @@ export function Onboarding({ userName, onComplete }: OnboardingProps) {
                         <SelectItem value="EUR">EUR — Euro</SelectItem>
                         <SelectItem value="USD">USD — Dólar</SelectItem>
                         <SelectItem value="BTC">BTC — Bitcoin</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>País (para impostos)</Label>
-                    <Select value={country} onValueChange={setCountry}>
-                      <SelectTrigger className="h-10">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="PT">Portugal</SelectItem>
-                        <SelectItem value="BR">Brasil</SelectItem>
-                        <SelectItem value="ES">Espanha</SelectItem>
-                        <SelectItem value="DE">Alemanha</SelectItem>
-                        <SelectItem value="FR">França</SelectItem>
-                        <SelectItem value="US">EUA</SelectItem>
-                        <SelectItem value="UK">Reino Unido</SelectItem>
-                        <SelectItem value="OTHER">Outro</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

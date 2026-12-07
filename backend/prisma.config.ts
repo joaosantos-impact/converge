@@ -4,10 +4,13 @@ import { defineConfig } from 'prisma/config';
 
 /**
  * Load DATABASE_URL from .env file.
- * Tries monorepo root first, then local .env.
- * Falls back to process.env.DATABASE_URL (for Docker/CI).
+ * process.env.DATABASE_URL first; then the monorepo root .env, then the local .env.
  */
 function loadDatabaseUrl(): string {
+  // An explicit DATABASE_URL always wins over .env, so a command pointed at a
+  // local database can never fall through to the shared one in .env.
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+
   const candidates = [
     path.resolve(process.cwd(), '..', '.env'),
     path.resolve(process.cwd(), '.env'),
@@ -23,8 +26,8 @@ function loadDatabaseUrl(): string {
     }
   }
 
-  // Fallback for prisma generate (no DB needed); migrate deploy requires real URL at runtime
-  return process.env.DATABASE_URL || 'postgresql://localhost:5432/dummy';
+  // Fallback for prisma generate (no DB needed); migrate deploy requires a real URL
+  return 'postgresql://localhost:5432/dummy';
 }
 
 export default defineConfig({
