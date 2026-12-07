@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
     // React <ViewTransition>: page changes cross-fade (see app/dashboard/layout.tsx).
     viewTransition: true,
   },
+  // There is no dashboard home: send it (and the old connect form) straight to their pages,
+  // before any JS loads, instead of a client-side hop with a spinner.
+  async redirects() {
+    return [
+      { source: '/dashboard', destination: '/dashboard/portfolio', permanent: false },
+      { source: '/dashboard/integrations/add', has: [{ type: 'query', key: 'type', value: '(?<type>.+)' }], destination: '/dashboard/integrations?add=:type', permanent: false },
+      { source: '/dashboard/integrations/add', destination: '/dashboard/integrations', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -31,6 +31,12 @@ export class MetricsController {
     return this.metrics.previews();
   }
 
+  @Get('fx/usd-per-eur')
+  @Header('Cache-Control', 'private, max-age=3600, stale-while-revalidate=86400')
+  usdPerEur() {
+    return this.metrics.usdPerEur();
+  }
+
   @Get('dashboards/crypto-risk')
   @Header('Cache-Control', 'private, max-age=600, stale-while-revalidate=86400')
   cryptoRisk() {

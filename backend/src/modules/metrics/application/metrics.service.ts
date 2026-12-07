@@ -4,6 +4,8 @@ import { assetGroup, assetLabel, assetsFor } from '../domain/asset-scope';
 import { compactChart, isEmptyOutput, roundSig } from '../domain/chart-compaction';
 import type { MetricOutput, MetricResult } from '../domain/chart-spec';
 import { METRICS, METRICS_BY_SLUG } from '../domain/definitions';
+import { USD_PER_EUR_SERIES, weeklyRates } from '../domain/fx';
+import type { TS } from '../domain/math/time-series';
 import { metricPreview, type MetricPreview } from '../domain/metric-preview';
 import type { MetricDef } from '../domain/definitions/types';
 import { MetricContextFactory } from './metric-context.factory';
@@ -35,6 +37,11 @@ export class MetricsService {
     if (!def) throw notFound('Métrica não encontrada.');
     const asset = resolveAsset(def, assetParam);
     return this.cache.get(resultKey(slug, asset), () => this.compute(def, asset));
+  }
+
+  /** Dollars per euro over time, so the app can show dollar values in euros at each date's rate. */
+  usdPerEur(): Promise<TS> {
+    return this.cache.get('fx:usd-per-eur', async () => weeklyRates(await (await this.contexts.forAsset('')).series(USD_PER_EUR_SERIES)));
   }
 
   /** A small preview of every metric's default view (index page thumbnails). */

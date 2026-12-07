@@ -4,12 +4,11 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { LayoutGroup, motion } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatValue, STATUS_LABEL, useMetricPreviews, useMetricsCatalog, type CatalogItem, type MetricPreview, type MetricSummary } from '@/lib/metrics';
+import { formatDay, formatValue, STATUS_LABEL, useMetricPreviews, useMetricsCatalog, type CatalogItem, type MetricPreview, type MetricSummary, type ValueFormat } from '@/lib/metrics';
+import { valueInEur } from '@/lib/fx';
+import { useEuro } from '@/hooks/use-euro';
 import { usePrefetchOnIntent } from '@/lib/prefetch';
 import { useHydrated } from '@/lib/use-hydrated';
-import { MetricThumb } from './MetricThumb';
-
-export const CARD_GRID = 'grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
 
 /**
  * The live catalog and every metric's preview, keyed by slug. The catalog is read only
@@ -33,56 +32,100 @@ export function useMetricsData() {
   };
 }
 
-export function MetricCardGrid({ items, data }: { items: CatalogItem[]; data: ReturnType<typeof useMetricsData> }) {
+type MetricsData = ReturnType<typeof useMetricsData>;
+
+/** "6 dez." this year, "dez. 2024" before: short enough for a table column. */
+function shortDay(day: number): string {
+  const month = formatDay(day, { month: 'short' }).replace('.', '');
+  const year = formatDay(day, { year: 'numeric' });
+  return year === String(new Date().getUTCFullYear()) ? `${formatDay(day, { day: 'numeric' })} ${month}` : `${month} ${year}`;
+}
+
+const ROW = 'grid grid-cols-[minmax(0,1fr)_auto_4.25rem] items-center gap-3 px-3';
+
+/**
+ * Metrics as a table: name, latest value and how recent the data is. With `onSelect`
+ * a row picks the chart shown beside the table; without it a row opens the metric.
+ */
+export function MetricTable({ items, data, selected, onSelect, className = '' }: {
+  items: CatalogItem[];
+  data: MetricsData;
+  selected?: string | null;
+  onSelect?: (slug: string) => void;
+  className?: string;
+}) {
   const intent = usePrefetchOnIntent();
   return (
-    <ul className={CARD_GRID}>
-      {items.map((c) => (
-        <li key={c.slug}>
-          <MetricCard item={c} live={data.liveBySlug.get(c.slug)} preview={data.previewBySlug.get(c.slug)} loading={data.previewsLoading} intent={intent} />
-        </li>
-      ))}
-    </ul>
+    <div className={`rounded-md border border-border bg-card ${className}`}>
+      <div className={`${ROW} sticky top-0 z-10 h-8 rounded-t-md border-b border-border bg-card text-[11px] font-medium text-muted-foreground`}>
+        <span>Métrica</span>
+        <span className="text-right">Último valor</span>
+        <span className="text-right">Dados até</span>
+      </div>
+      <ul className="divide-y divide-border">
+        {items.map((c) => (
+          <li key={c.slug}>
+            <MetricRow item={c} live={data.liveBySlug.get(c.slug)} preview={data.previewBySlug.get(c.slug)} loading={data.previewsLoading} selected={selected === c.slug} onSelect={onSelect} intent={intent} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
-function MetricCard({ item, live, preview, loading, intent }: {
+function MetricRow({ item, live, preview, loading, selected, onSelect, intent }: {
   item: CatalogItem;
   live: MetricSummary | undefined;
   preview: MetricPreview | undefined;
   loading: boolean;
+  selected: boolean;
+  onSelect?: (slug: string) => void;
   intent: ReturnType<typeof usePrefetchOnIntent>;
 }) {
   if (!live) {
     return (
-      <div className="flex h-full min-h-[104px] flex-col justify-between rounded-md border border-dashed border-border p-3 text-muted-foreground/70">
-        <span className="line-clamp-2 text-[13px] leading-snug">{item.title}</span>
-        <span className="text-[11px]">{STATUS_LABEL[item.status]}</span>
+      <div className={`${ROW} min-h-10 py-2 text-[13px] text-muted-foreground/70`}>
+        <span className="truncate">{item.title}</span>
+        <span className="col-span-2 text-right text-[11px]">{STATUS_LABEL[item.status]}</span>
       </div>
     );
   }
   const href = `/dashboard/metrics/${item.slug}`;
   const h = preview?.headline;
+  const cells = (
+    <>
+      <span className={`truncate ${selected ? 'font-medium text-foreground' : ''}`} title={live.title}>{live.title}</span>
+      <span className="text-right font-medium tabular-nums" title={h?.label}>
+        {loading ? <Skeleton className="ml-auto h-3 w-12" /> : h ? <Headline value={h.value} format={h.format} /> : '—'}
+      </span>
+      <span className="text-right text-xs tabular-nums text-muted-foreground">{preview?.asOf ? shortDay(preview.asOf) : ''}</span>
+    </>
+  );
+  const cls = `${ROW} relative min-h-10 w-full py-2 text-left text-[13px] transition-colors ${selected ? 'bg-accent' : 'hover:bg-accent/50'}`;
+  if (onSelect) {
+    return (
+      <button type="button" data-slug={item.slug} aria-current={selected || undefined} onClick={() => onSelect(item.slug)} {...intent(href)} className={cls}>
+        {selected && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-foreground" aria-hidden />}
+        {cells}
+      </button>
+    );
+  }
   return (
-    <Link href={href} {...intent(href)} className="group flex h-full min-h-[104px] flex-col gap-2 rounded-md border border-border bg-card p-3 transition-colors hover:border-foreground/25 hover:bg-accent/40">
-      <div className="flex items-start justify-between gap-3">
-        <span className="line-clamp-2 text-[13px] leading-snug">{live.title}</span>
-        {h && (
-          <span className="shrink-0 text-[13px] font-medium tabular-nums" title={h.label}>
-            {formatValue(h.value, h.format, ['usd', 'compact'].includes(h.format))}
-          </span>
-        )}
-      </div>
-      {loading ? <Skeleton className="mt-auto h-12 w-full" /> : <MetricThumb preview={preview} className="mt-auto h-12 w-full" />}
+    <Link href={href} {...intent(href)} className={cls}>
+      {cells}
     </Link>
   );
 }
 
-export function MetricCardsSkeleton({ count = 12 }: { count?: number }) {
+export function MetricTableSkeleton({ rows = 10 }: { rows?: number }) {
   return (
-    <div className={CARD_GRID} aria-busy="true" aria-label="A carregar métricas">
-      {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="h-[104px] rounded-md" />
+    <div className="divide-y divide-border rounded-md border border-border bg-card" aria-busy="true" aria-label="A carregar métricas">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className={`${ROW} h-10`}>
+          <Skeleton className="h-3 w-3/4" />
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="ml-auto h-3 w-10" />
+        </div>
       ))}
     </div>
   );
@@ -125,4 +168,11 @@ export function OnlyLiveToggle({ value, onChange }: { value: boolean; onChange: 
       Só as disponíveis
     </label>
   );
+}
+
+/** The latest value, in euros when the reader chose euros. */
+function Headline({ value, format }: { value: number | null; format: ValueFormat }) {
+  const fx = useEuro();
+  const v = fx ? valueInEur(value, format, fx) : { value, format };
+  return <>{formatValue(v.value, v.format, ['usd', 'eur', 'compact'].includes(v.format))}</>;
 }

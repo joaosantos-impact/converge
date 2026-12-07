@@ -14,5 +14,9 @@ export const EXCHANGE_IDS = SUPPORTED_EXCHANGES.map((e) => e.id) as [SupportedEx
 
 /** Exchanges that need an API passphrase as well as key and secret. */
 export function requiresPassphrase(exchange: string): boolean {
-  return exchange === 'okx';
+  return exchange === 'okx' || exchange === 'kucoin';
+}
+
+export function exchangeName(id: string): string {
+  return SUPPORTED_EXCHANGES.find((e) => e.id === id)?.name ?? id;
 }

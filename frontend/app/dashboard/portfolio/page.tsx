@@ -27,6 +27,8 @@ import { FadeIn } from '@/components/animations';
 import { D3PieChart, D3BarChart } from '@/components/charts';
 import { Onboarding } from '@/components/Onboarding';
 import { List, PieChart } from 'lucide-react';
+import { BrandLoader } from '@/components/BrandLoader';
+import { PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
 
 const PER_PAGE = 20;
 const FIAT_ASSETS = new Set(['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'BRL', 'CNY', 'RUB', 'MXN', 'KRW', 'INR']);
@@ -204,7 +206,7 @@ export default function PortfolioPage() {
           <div className="border border-border bg-card flex flex-col items-center justify-center py-16 text-center">
             {showSyncing ? (
               <>
-                <div className="w-10 h-10 border-2 border-muted-foreground/20 border-t-muted-foreground animate-spin mb-4" />
+                <BrandLoader label="A sincronizar" className="mb-4" />
                 <p className="text-sm font-medium mb-2">Sincronizando...</p>
                 <p className="text-xs text-muted-foreground max-w-sm">A buscar saldos das tuas exchanges.</p>
               </>
@@ -215,7 +217,7 @@ export default function PortfolioPage() {
                   Adiciona uma integração com as tuas exchanges para veres os teus assets.
                 </p>
                 <Button asChild size="sm">
-                  <Link href="/dashboard/integrations/add">Adicionar integração</Link>
+                  <Link href="/dashboard/integrations">Ligar uma exchange</Link>
                 </Button>
               </>
             )}
@@ -264,6 +266,10 @@ export default function PortfolioPage() {
             </div>
           </div>
         </div>
+      </FadeIn>
+
+      <FadeIn delay={0.02}>
+        <PortfolioHistory />
       </FadeIn>
 
       <FadeIn delay={0.03}>

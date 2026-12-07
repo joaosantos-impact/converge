@@ -1,8 +1,9 @@
-import type { MapChart, MetricOutput, Pane, ValueFormat } from '../chart-spec';
+import type { MapChart, MapFrame, MetricOutput, Pane, ValueFormat } from '../chart-spec';
+import { censusRegionOf } from '../map-regions';
 import { asOf, last, map, sma, TS } from '../math/time-series';
 import { changeOverYear, countStates, latestCrossSection, mapPanel, pctOverYear, sahmRule, StateData, stateOfAsset, statePanel, stateSeries } from '../us-state-panel';
 import type { UsState } from '../../../market-data/domain/us-states';
-import { line } from './helpers';
+import { line, monthLabel, yearOf } from './helpers';
 import { recessionRegions } from './macro-helpers';
 import type { MetricContext, MetricDef } from './types';
 
@@ -13,6 +14,8 @@ const CLAIMS = 'Ofertas e rotação';
 const SOURCE = 'Dados por estado do BLS e do Departamento do Trabalho (via FRED), 50 estados e DC.';
 /** Weekly claims per 100 000 residents above which a state is counted. */
 const CLAIM_RATE_THRESHOLDS = [100, 200];
+/** A date needs this many states with data to be offered on a map. */
+const MIN_FRAME_STATES = 40;
 
 type Compute = (ctx: MetricContext) => Promise<MetricOutput>;
 
@@ -41,10 +44,24 @@ async function claimRates(ctx: MetricContext, kind: 'ICLAIMS' | 'CCLAIMS'): Prom
   return claims.map((d, i) => ({ state: d.state, s: perCapita(ma4(d.s), pop[i].s) }));
 }
 
+const finiteOrNull = (v: number) => (Number.isFinite(v) ? v : null);
+
+/** The value at the end of every year, then the latest one, so the reader can go back in time. */
+function stateFrames(panel: StateData[], latest: number): MapFrame[] {
+  const first = Math.min(...panel.map((d) => d.s.t[0] ?? Infinity));
+  if (!Number.isFinite(first)) return [];
+  const days = [];
+  for (let y = yearOf(first); y < yearOf(latest); y++) days.push(Date.UTC(y, 11, 31) / 864e5);
+  days.push(latest);
+  return days
+    .map((day) => ({ date: day, label: monthLabel(day), values: panel.map((d) => (d.s.t[0] <= day ? finiteOrNull(asOf(d.s, day)) : null)) }))
+    .filter((f) => f.values.filter((v) => v !== null).length >= MIN_FRAME_STATES);
+}
+
 function stateMap(panel: StateData[], format: ValueFormat, opts: Partial<MapChart> = {}): MapChart {
   const { day, rows } = latestCrossSection(panel);
-  const areas = rows.map((r) => ({ id: r.state.fips, label: r.state.name, value: Number.isFinite(r.v) ? r.v : null }));
-  return { kind: 'map', map: 'us-states', areas, format, date: day, ...opts };
+  const areas = rows.map((r) => ({ id: r.state.fips, label: r.state.name, value: finiteOrNull(r.v), group: censusRegionOf(r.state.code) }));
+  return { kind: 'map', map: 'us-states', areas, format, date: day, frames: stateFrames(panel, day), ...opts };
 }
 
 const countAbove = (panel: StateData[], threshold: number) => countStates(panel, (v) => v >= threshold, 45);

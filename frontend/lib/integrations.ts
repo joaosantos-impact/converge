@@ -47,18 +47,21 @@ export const INTEGRATIONS: Integration[] = [
     id: 'okx', name: 'OKX', type: 'exchange',
     color: '#000000', letter: 'O',
     requiresApiKey: true, requiresApiSecret: true, requiresPassphrase: true, requiresAddress: false,
+    docsUrl: 'https://www.okx.com/help/how-do-i-create-an-api-key',
     description: 'Exchange global de crypto',
   },
   {
     id: 'kucoin', name: 'KuCoin', type: 'exchange',
     color: '#23AF91', letter: 'Ku',
     requiresApiKey: true, requiresApiSecret: true, requiresPassphrase: true, requiresAddress: false,
+    docsUrl: 'https://www.kucoin.com/support/360015102174',
     description: 'Exchange popular de altcoins',
   },
   {
     id: 'mexc', name: 'MEXC', type: 'exchange',
     color: '#2EBD85', letter: 'M',
     requiresApiKey: true, requiresApiSecret: true, requiresPassphrase: false, requiresAddress: false,
+    docsUrl: 'https://www.mexc.com/support/articles/360055933652',
     description: 'Exchange de altcoins e memecoins',
   },
 ];

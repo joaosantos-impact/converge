@@ -11,7 +11,7 @@ import { SUBCATEGORY_LABEL, type CatalogItem } from '@/lib/metrics';
 import { CATALOG, groupByKey, groupHref, METRIC_GROUPS, type MetricGroup } from '@/lib/metric-groups';
 import { PageInfo } from '@/components/layout/page-info';
 import { InfoNote } from '@/components/ui/info-tip';
-import { MetricCardGrid, MetricCardsSkeleton, OnlyLiveToggle, useMetricsData } from '@/components/metrics/MetricCards';
+import { MetricTable, MetricTableSkeleton, OnlyLiveToggle, useMetricsData } from '@/components/metrics/MetricCards';
 
 const UNIVERSES: { id: MetricGroup['universe']; label: string }[] = [
   { id: 'crypto', label: 'Crypto' },
@@ -20,7 +20,7 @@ const UNIVERSES: { id: MetricGroup['universe']; label: string }[] = [
 
 export default function MetricsPage() {
   return (
-    <Suspense fallback={<MetricCardsSkeleton />}>
+    <Suspense fallback={<MetricTableSkeleton />}>
       <MetricsIndex />
     </Suspense>
   );
@@ -107,7 +107,7 @@ function SearchResults({ results, data }: { results: { group: MetricGroup; items
             </Link>{' '}
             <span className="font-normal normal-case tracking-normal">· {items.length}</span>
           </h2>
-          <MetricCardGrid items={items} data={data} />
+          <MetricTable items={items} data={data} className="max-w-3xl" />
         </section>
       ))}
     </div>

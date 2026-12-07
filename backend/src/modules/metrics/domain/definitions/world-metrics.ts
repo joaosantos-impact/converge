@@ -1,5 +1,6 @@
-import type { MapChart, MetricOutput, ValueFormat } from '../chart-spec';
+import type { MapChart, MapFrame, MetricOutput, ValueFormat } from '../chart-spec';
 import { asOf, last, map, TS, zip } from '../math/time-series';
+import { continentOf } from '../map-regions';
 import { COUNTRIES, Country, EURO_AREA } from '../world-areas';
 import { line, yearOf } from './helpers';
 import type { MetricContext, MetricDef } from './types';
@@ -8,6 +9,10 @@ const NIP = 'Rendimento e produto';
 const IMF_SOURCE = 'Fonte: FMI, World Economic Outlook. O ano corrente é uma estimativa do FMI.';
 /** A policy rate older than this is a discontinued series (e.g. countries that joined the euro). */
 const STALE_RATE_DAYS = 120;
+/** First year the reader can pick on the IMF maps (the WEO starts in 1980). */
+const FIRST_MAP_YEAR = 1980;
+/** A year needs this many countries with data to be offered. */
+const MIN_FRAME_COUNTRIES = 30;
 
 interface CountryValue {
   country: Country;
@@ -27,20 +32,39 @@ function mapYear(panel: CountryValue[]): number | null {
 }
 
 function worldMap(rows: { country: Country; v: number }[], format: ValueFormat, opts: Partial<MapChart>): MapChart {
-  const areas = rows.filter((r) => r.country.numeric && Number.isFinite(r.v)).map((r) => ({ id: r.country.numeric, label: r.country.name, value: r.v }));
+  const areas = rows.filter((r) => r.country.numeric && Number.isFinite(r.v)).map((r) => ({ id: r.country.numeric, label: r.country.name, value: r.v, group: continentOf(r.country.iso2) }));
   return { kind: 'map', map: 'world', areas, format, ...opts };
+}
+
+const yearStart = (year: number) => Date.UTC(year, 0, 1) / 864e5;
+
+/** The IMF value for exactly that year (no carrying an older year forward). */
+function valueIn(s: TS, day: number): number | null {
+  const i = s.t.indexOf(day);
+  return i >= 0 && Number.isFinite(s.v[i]) ? s.v[i] : null;
+}
+
+/** One cross-section per year, so the reader can go back in time. */
+function imfFrames(panel: CountryValue[], lastYear: number): MapFrame[] {
+  const frames: MapFrame[] = [];
+  for (let year = FIRST_MAP_YEAR; year <= lastYear; year++) {
+    const values = panel.map((p) => valueIn(p.s, yearStart(year)));
+    if (values.filter((v) => v !== null).length >= MIN_FRAME_COUNTRIES) frames.push({ date: yearStart(year), label: String(year), values });
+  }
+  return frames;
 }
 
 function imfMap(indicator: string, format: ValueFormat, opts: Partial<MapChart>, worldLabel: string) {
   return async (ctx: MetricContext): Promise<MetricOutput> => {
-    const panel = await imfPanel(ctx, indicator);
+    const panel = (await imfPanel(ctx, indicator)).filter((p) => p.country.numeric && p.s.t.length);
     const year = mapYear(panel);
     if (year === null) return { chart: worldMap([], format, opts), notes: ['Sem dados do FMI.'] };
-    const yearDay = Date.UTC(year, 0, 1) / 864e5;
-    const rows = panel.map((p) => ({ country: p.country, v: p.s.t.includes(yearDay) ? asOf(p.s, yearDay) : NaN }));
-    const world = asOf(await ctx.series(`imf.${indicator}.WEOWORLD`), yearDay);
+    const day = yearStart(year);
+    const areas = panel.map((p) => ({ id: p.country.numeric, label: p.country.name, value: valueIn(p.s, day), group: continentOf(p.country.iso2) }));
+    const chart: MapChart = { kind: 'map', map: 'world', areas, format, frames: imfFrames(panel, year), ...opts };
+    const world = asOf(await ctx.series(`imf.${indicator}.WEOWORLD`), day);
     const stats = Number.isFinite(world) ? [{ label: `${worldLabel} (${year})`, value: world, format }] : [];
-    return { chart: worldMap(rows, format, opts), stats, notes: [`Valores de ${year}.`] };
+    return { chart, stats, notes: [`Valores de ${year}. Escolhe outro ano por cima do mapa.`] };
   };
 }
 

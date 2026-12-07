@@ -24,9 +24,7 @@ export interface ExchangeAccountDetails {
   createdAt: string;
   updatedAt: string;
   apiKeyPreview: string;
-  apiSecretPreview: string;
   hasPassphrase: boolean;
-  apiPassphrasePreview: string | null;
 }
 
 async function parseJsonSafe<T>(res: Response, fallback: T): Promise<T> {

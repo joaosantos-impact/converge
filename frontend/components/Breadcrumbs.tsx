@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Fragment, useMemo } from 'react';
 import { useMetricsCatalog } from '@/lib/metrics';
+import { useCoinName } from '@/lib/coins';
 import { groupBySlug, groupHref, groupOfMetric } from '@/lib/metric-groups';
 
 // ── Map each route segment to its label ──
@@ -17,6 +18,7 @@ const ROUTE_LABELS: Record<string, string> = {
   liquidity: 'Liquidez',
   historico: 'Histórico',
   metrics: 'Métricas',
+  moedas: 'Moedas',
 };
 
 // ── Map each first-level route to its sidebar section ──
@@ -29,6 +31,7 @@ const SECTION_MAP: Record<string, { label: string }> = {
   recession:     { label: 'Mercado' },
   liquidity:     { label: 'Mercado' },
   metrics:       { label: 'Mercado' },
+  moedas:        { label: 'Mercado' },
 };
 
 function ChevronIcon() {
@@ -44,6 +47,9 @@ export function Breadcrumbs() {
   // A metric page's last segment is its slug: show the metric's own (Portuguese) title instead.
   const { data: metrics } = useMetricsCatalog();
   const metricTitles = useMemo(() => new Map((metrics ?? []).map((m) => [m.slug, m.title])), [metrics]);
+  // A coin page's last segment is the coin id: show its name.
+  const coinId = /^\/dashboard\/moedas\/([^/]+)$/.exec(pathname)?.[1] ?? null;
+  const coinName = useCoinName(coinId);
 
   const crumbs = useMemo(() => {
     const parts = pathname.split('/').filter(Boolean);
@@ -73,12 +79,12 @@ export function Breadcrumbs() {
       const segment = parts[i];
       const href = '/' + parts.slice(0, i + 1).join('/');
       const pretty = decodeURIComponent(segment).replace(/-/g, ' ');
-      const label = ROUTE_LABELS[segment] ?? pretty.charAt(0).toUpperCase() + pretty.slice(1);
+      const label = (segment === coinId && coinName) || ROUTE_LABELS[segment] || pretty.charAt(0).toUpperCase() + pretty.slice(1);
       items.push({ label, href, isLast: i === parts.length - 1 });
     }
 
     return { sectionLabel, items };
-  }, [pathname, metricTitles]);
+  }, [pathname, metricTitles, coinId, coinName]);
 
   if (!crumbs) return null;
 

@@ -17,6 +17,8 @@ import { broadControlChanges, chamberChanges, distributionRow, zScoreRow } from 
 import { broadControl, congressTerms, regimeAt } from '../src/modules/metrics/domain/politics';
 import { changeOverYear, countStates, pctOverYear, sahmRule, stateOfAsset } from '../src/modules/metrics/domain/us-state-panel';
 import { COUNTRIES, EURO_AREA } from '../src/modules/metrics/domain/world-areas';
+import { censusRegionOf, continentOf } from '../src/modules/metrics/domain/map-regions';
+import { weeklyRates } from '../src/modules/metrics/domain/fx';
 
 const monthly = (values: number[], fromYear = 2000): TS => ({ t: values.map((_, i) => dayOf(fromYear, i)), v: values });
 const daily = (values: number[], start = 10_000): TS => ({ t: values.map((_, i) => start + i), v: values });
@@ -89,6 +91,29 @@ describe('world areas and maps', () => {
     const chart: MapChart = { kind: 'map', map: 'world', format: 'pct', date: 20_000, areas: [{ id: '620', label: 'Portugal', value: 1.23456789 }] };
     assert.equal(compactChart(chart), 20_000);
     assert.equal(chart.areas[0].value, 1.2346);
+  });
+
+  it('rounds the values of every selectable date', () => {
+    const chart: MapChart = { kind: 'map', map: 'world', format: 'pct', areas: [], frames: [{ date: 1, label: '1970', values: [1.23456789, null] }] };
+    compactChart(chart);
+    assert.deepEqual(chart.frames?.[0].values, [1.235, null]);
+  });
+
+  it('puts countries and states in the regions the reader can zoom into', () => {
+    assert.equal(continentOf('PT'), 'Europa');
+    assert.equal(continentOf('BR'), 'América do Sul');
+    assert.equal(continentOf('AQ'), undefined);
+    assert.equal(censusRegionOf('TX'), 'Sul');
+    assert.equal(censusRegionOf('CA'), 'Oeste');
+    const mapped = COUNTRIES.filter((c) => c.numeric && continentOf(c.iso2)).length;
+    assert.ok(mapped > 220, `only ${mapped} countries have a continent`);
+  });
+});
+
+describe('euro rates', () => {
+  it('keeps the last rate of each week and skips gaps', () => {
+    const s: TS = { t: [7, 8, 9, 14, 15], v: [1.1, 1.123456, NaN, 1.2, NaN] };
+    assert.deepEqual(weeklyRates(s), { t: [8, 14], v: [1.1235, 1.2] });
   });
 });
 

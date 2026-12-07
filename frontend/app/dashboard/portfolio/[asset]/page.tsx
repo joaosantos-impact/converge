@@ -349,7 +349,7 @@ export default function AssetDetailPage() {
                       <span className="text-[10px] font-medium text-foreground">
                         {trade.side === 'buy' ? 'COMPRA' : 'VENDA'}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">{trade.exchange}</span>
+                      <span className="text-[10px] capitalize text-muted-foreground">{trade.exchange}</span>
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       {new Date(trade.timestamp).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' })}

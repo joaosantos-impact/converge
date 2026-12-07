@@ -52,3 +52,10 @@ function largestTriangle(data: ValuePoint[], start: number, end: number, prev: n
   }
   return best;
 }
+
+/** One point per UTC day (that day's last), oldest first: syncs can snapshot many times a day. */
+export function lastPerDay(data: ValuePoint[]): ValuePoint[] {
+  const byDay = new Map<string, ValuePoint>();
+  for (const p of data) byDay.set(p.timestamp.slice(0, 10), p);
+  return [...byDay.values()];
+}

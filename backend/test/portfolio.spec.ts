@@ -6,10 +6,11 @@ import { baseAsset } from '../src/modules/trades/domain/trade';
 import { tradePage } from '../src/modules/trades/domain/trade-page';
 import { cashFlows, tradingStats } from '../src/modules/trades/domain/trading-stats';
 import { buildPriceMap, feeInUsd, isCostInUsd } from '../src/modules/trades/domain/usd-valuation';
+import { dailyFlows } from '../src/modules/trades/domain/daily-flows';
 import { parseTradeListQuery } from '../src/modules/trades/presentation/http/trade-list.query';
 import { aggregateHoldings, changeSince, exchangeShares, withoutDust } from '../src/modules/portfolio/domain/holdings';
 import { assetPosition } from '../src/modules/portfolio/domain/asset-position';
-import { downsample } from '../src/modules/portfolio/domain/lttb';
+import { downsample, lastPerDay } from '../src/modules/portfolio/domain/lttb';
 import { paginate } from '../src/modules/portfolio/domain/pagination';
 import { rangeStart } from '../src/modules/portfolio/domain/history-range';
 
@@ -174,5 +175,27 @@ describe('portfolio history', () => {
     assert.equal(out[199], data[999]);
     assert.ok(out.some((p) => p.value === 1000), 'keeps the spike');
     assert.equal(downsample(data.slice(0, 10), 200).length, 10);
+  });
+
+  it('keeps the last snapshot of each day', () => {
+    const p = (timestamp: string, value: number) => ({ timestamp, value });
+    assert.deepEqual(lastPerDay([p('2026-01-01T08:00:00.000Z', 1), p('2026-01-01T20:00:00.000Z', 2), p('2026-01-03T01:00:00.000Z', 3)]), [p('2026-01-01T20:00:00.000Z', 2), p('2026-01-03T01:00:00.000Z', 3)]);
+  });
+});
+
+describe('daily trade flows', () => {
+  it('groups USD-quoted spot trades by UTC day, largest asset first', () => {
+    const day = (d: number, h = 0) => new Date(Date.UTC(2026, 0, d, h));
+    const flows = dailyFlows([
+      trade({ symbol: 'ETH/USDT', cost: 50, timestamp: day(2, 9) }),
+      trade({ symbol: 'BTC/USDT', cost: 200, timestamp: day(2, 23) }),
+      trade({ symbol: 'BTC/EUR', side: 'sell', cost: 80, timestamp: day(5) }),
+      trade({ symbol: 'SOL/BTC', cost: 1, timestamp: day(5) }),
+      trade({ symbol: 'BTC/USDT:USDT', marketType: 'future', cost: 999, timestamp: day(5) }),
+    ]);
+    assert.deepEqual(flows, [
+      { day: day(2).toISOString(), bought: 250, sold: 0, trades: 2, assets: ['BTC', 'ETH'] },
+      { day: day(5).toISOString(), bought: 0, sold: 80, trades: 1, assets: ['BTC'] },
+    ]);
   });
 });

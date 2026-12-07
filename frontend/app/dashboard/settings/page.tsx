@@ -286,14 +286,14 @@ export default function SettingsPage() {
       </section>
 
       {/* Actions */}
-      <section className="space-y-4">
-        <Button variant="outline" onClick={handleSignOut} disabled={signingOut} className="w-full">
-          {signingOut ? <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground animate-spin" /> : 'Terminar sessão'}
+      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+        <Button variant="outline" onClick={handleSignOut} disabled={signingOut}>
+          {signingOut ? 'A terminar sessão…' : 'Terminar sessão'}
         </Button>
-        
+
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" className="w-full">
+            <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
               Eliminar conta
             </Button>
           </AlertDialogTrigger>
@@ -301,7 +301,7 @@ export default function SettingsPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Eliminar conta?</AlertDialogTitle>
               <AlertDialogDescription>
-                Esta ação é irreversível. Todos os teus dados serão eliminados.
+                Apaga a conta, as exchanges ligadas, os saldos e as trades. Não dá para desfazer.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -314,7 +314,7 @@ export default function SettingsPage() {
                     router.push('/');
                   } else {
                     const data = await res.json();
-                    toast.error(data.error || 'Erro ao eliminar conta');
+                    toast.error(data.message || data.error || 'Não foi possível eliminar a conta');
                   }
                 } catch {
                   toast.error('Erro ao eliminar conta');

@@ -1,396 +1,70 @@
 'use client';
 
-import { PageInfo } from '@/components/layout/page-info';
-import { Suspense, useEffect, useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Suspense, useCallback, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSession } from '@/lib/auth-client';
+import { PageInfo } from '@/components/layout/page-info';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAutoSync } from '@/hooks/use-auto-sync';
-import {
-  useExchangeAccounts,
-  useInvalidateExchangeAccounts,
-  useExchangeAccountDetails,
-  type ExchangeAccount,
-} from '@/hooks/use-exchange-accounts';
-import { EXCHANGE_INTEGRATIONS, type Integration } from '@/lib/integrations';
-import { IntegrationIcon, hasIcon } from '@/components/IntegrationIcons';
-import { toast } from 'sonner';
-import { runUndoable } from '@/lib/undo';
 import { useBackToClose } from '@/hooks/use-back-to-close';
-import { useIdempotentPost } from '@/lib/idempotency';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/ui/drawer';
+import { useExchangeAccounts, useInvalidateExchangeAccounts, type ExchangeAccount } from '@/hooks/use-exchange-accounts';
+import { EXCHANGE_INTEGRATIONS, getIntegrationById, type Integration } from '@/lib/integrations';
+import { timeAgo } from '@/lib/relative-time';
+import { runUndoable } from '@/lib/undo';
+import { AccountDetails } from '@/components/integrations/AccountDetails';
+import { ConnectForm } from '@/components/integrations/ConnectForm';
+import { ExchangeLogo } from '@/components/integrations/ExchangeLogo';
 
+type Panel = { kind: 'connect'; integration: Integration } | { kind: 'details'; account: ExchangeAccount; integration: Integration } | null;
 
-/* ─── Eye Icon SVGs ─── */
-function EyeIcon({ className }: { className?: string }) {
+export default function IntegrationsPage() {
   return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
+    <Suspense fallback={<IntegrationsSkeleton />}>
+      <Integrations />
+    </Suspense>
   );
 }
 
-function EyeOffIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
-      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
-      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
-      <path d="m2 2 20 20" />
-    </svg>
-  );
-}
-
-/* ─── Masked Field with Toggle ─── */
-function MaskedField({ label, value }: { label: string; value: string }) {
-  const [visible, setVisible] = useState(false);
-  const masked = '••••••••••••••••';
-
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 bg-muted px-3 py-2 text-sm font-mono select-all overflow-hidden text-ellipsis whitespace-nowrap">
-          {visible ? value : masked}
-        </div>
-        <button
-          type="button"
-          onClick={() => setVisible(!visible)}
-          className="p-2 hover:bg-muted transition-colors shrink-0"
-          aria-label={visible ? 'Esconder' : 'Mostrar'}
-        >
-          {visible ? (
-            <EyeOffIcon className="w-4 h-4 text-muted-foreground" />
-          ) : (
-            <EyeIcon className="w-4 h-4 text-muted-foreground" />
-          )}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Integration Details Panel (for connected accounts) ─── */
-function IntegrationDetails({
-  account,
-  integration,
-  onClose,
-  onRemove,
-}: {
-  account: ExchangeAccount;
-  integration: Integration;
-  onClose: () => void;
-  onRemove: () => void;
-}) {
-  const { data: details, isLoading } = useExchangeAccountDetails(account.id);
-  const formatDate = (date: string | null) => {
-    if (!date) return 'Nunca';
-    return new Date(date).toLocaleString('pt-PT', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
-  return (
-    <div className="space-y-5 p-1">
-      {/* Header */}
-      <div className="flex items-center gap-4">
-        {hasIcon(integration.id) ? (
-          <div className="w-12 h-12 shrink-0"><IntegrationIcon id={integration.id} size={48} /></div>
-        ) : (
-          <div className="w-12 h-12 flex items-center justify-center text-white text-lg font-bold shrink-0" style={{ backgroundColor: integration.color }}>
-            {integration.letter}
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className="font-medium">{account.name}</p>
-          <p className="text-xs text-muted-foreground">{integration.name}</p>
-        </div>
-        <div className="ml-auto">
-          <div className={`flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium ${account.isActive ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>
-            <div className={`w-1.5 h-1.5 rounded-full ${account.isActive ? 'bg-success' : 'bg-muted-foreground'}`} />
-            {account.isActive ? 'Ativa' : 'Inativa'}
-          </div>
-        </div>
-      </div>
-
-      {/* Credentials */}
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-14" />
-          <Skeleton className="h-14" />
-        </div>
-      ) : details ? (
-        <div className="space-y-3">
-          <MaskedField label="API Key" value={details.apiKeyPreview} />
-          <MaskedField label="API Secret" value={details.apiSecretPreview} />
-          {details.hasPassphrase && details.apiPassphrasePreview && (
-            <MaskedField label="Passphrase" value={details.apiPassphrasePreview} />
-          )}
-        </div>
-      ) : null}
-
-      {/* Metadata */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="p-3 bg-muted">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Última Sync</p>
-          <p className="text-xs font-medium">{formatDate(account.lastSyncAt)}</p>
-        </div>
-        <div className="p-3 bg-muted">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">Criada em</p>
-          <p className="text-xs font-medium">{formatDate(account.createdAt ?? null)}</p>
-        </div>
-      </div>
-
-      {/* Security note */}
-      <div className="p-3 bg-muted">
-        <p className="font-medium text-[10px] uppercase tracking-wider mb-1">Segurança</p>
-        <p className="text-[11px] text-muted-foreground">
-          As credenciais são parcialmente visíveis por segurança. Os valores completos são encriptados com AES-256-GCM.
-        </p>
-      </div>
-
-      {/* Actions */}
-      <div className="flex gap-3 pt-2">
-        <Button variant="outline" onClick={onClose} className="flex-1">
-          Fechar
-        </Button>
-        <Button variant="destructive" onClick={onRemove} className="px-4" aria-label={`Remover ${account.name}`}>
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />
-          </svg>
-          Remover
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Add Integration Form ─── */
-function IntegrationForm({ integration, onSuccess, onCancel }: { integration: Integration; onSuccess: () => void; onCancel: () => void }) {
-  const [creating, setCreating] = useState(false);
-  const post = useIdempotentPost();
-  const [form, setForm] = useState({ name: '', apiKey: '', apiSecret: '', apiPassphrase: '', address: '' });
-
-  const handleSubmit = async () => {
-    if (!form.name) { toast.error('Introduz um nome'); return; }
-    if (integration.requiresApiKey && !form.apiKey) { toast.error('API Key é obrigatório'); return; }
-    if (integration.requiresApiSecret && !form.apiSecret) { toast.error('API Secret é obrigatório'); return; }
-    if (integration.requiresPassphrase && !form.apiPassphrase) { toast.error('Passphrase é obrigatório'); return; }
-    if (integration.requiresAddress && !form.address) { toast.error('Endereço é obrigatório'); return; }
-
-    setCreating(true);
-    try {
-      const response = await post('/api/exchange-accounts', {
-        name: form.name, exchange: integration.id,
-        apiKey: form.apiKey || form.address || 'wallet-address',
-        apiSecret: form.apiSecret || 'n/a',
-        apiPassphrase: form.apiPassphrase || undefined,
-      });
-      if (response.ok) {
-        toast.success(`${integration.name} adicionado com sucesso`);
-        onSuccess();
-      } else {
-        const data = await response.json().catch(() => ({}));
-        toast.error(data.message || data.error || 'Erro ao adicionar');
-      }
-    } catch { toast.error('Erro ao adicionar'); }
-    finally { setCreating(false); }
-  };
-
-  return (
-    <div className="space-y-5 p-1">
-      {/* Header with icon */}
-      <div className="flex items-center gap-4">
-        {hasIcon(integration.id) ? (
-          <div className="w-12 h-12 shrink-0"><IntegrationIcon id={integration.id} size={48} /></div>
-        ) : (
-          <div className="w-12 h-12 flex items-center justify-center text-white text-lg font-bold shrink-0" style={{ backgroundColor: integration.color }}>
-            {integration.letter}
-          </div>
-        )}
-        <div>
-          <p className="font-medium">{integration.name}</p>
-          <p className="text-xs text-muted-foreground">{integration.description}</p>
-        </div>
-      </div>
-
-      {/* Form fields */}
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <Label className="text-xs">Nome</Label>
-          <Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder={`Ex: ${integration.name} Principal`} />
-        </div>
-
-        {integration.requiresApiKey && (
-          <div className="space-y-1.5">
-            <Label className="text-xs">API Key</Label>
-            <Input value={form.apiKey} onChange={e => setForm({ ...form, apiKey: e.target.value })} placeholder="Chave pública da API" />
-          </div>
-        )}
-
-        {integration.requiresApiSecret && (
-          <div className="space-y-1.5">
-            <Label className="text-xs">API Secret</Label>
-            <Input type="password" value={form.apiSecret} onChange={e => setForm({ ...form, apiSecret: e.target.value })} placeholder="Chave secreta" />
-          </div>
-        )}
-
-        {integration.requiresPassphrase && (
-          <div className="space-y-1.5">
-            <Label className="text-xs">API Passphrase</Label>
-            <Input type="password" value={form.apiPassphrase} onChange={e => setForm({ ...form, apiPassphrase: e.target.value })} placeholder="Passphrase da API" />
-          </div>
-        )}
-
-        {integration.requiresAddress && (
-          <div className="space-y-1.5">
-            <Label className="text-xs">Endereço</Label>
-            <Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="0x... / bc1... / endereco..." className="font-mono text-sm" />
-            <p className="text-[10px] text-muted-foreground">Endereço público da wallet ou xpub</p>
-          </div>
-        )}
-
-        {integration.requiresApiKey && (
-          <div className="p-3 bg-muted">
-            <p className="font-medium text-[10px] uppercase tracking-wider mb-1">Segurança</p>
-            <p className="text-[11px] text-muted-foreground">Usa apenas API keys de leitura (read-only). As chaves são encriptadas com AES-256-GCM e nunca são partilhadas.</p>
-          </div>
-        )}
-
-        {integration.docsUrl && (
-          <a href={integration.docsUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline inline-block">
-            Como criar uma API key →
-          </a>
-        )}
-      </div>
-
-      {/* Actions */}
-      <div className="flex gap-3 pt-2">
-        <Button variant="outline" onClick={onCancel} className="flex-1">Cancelar</Button>
-        <Button onClick={handleSubmit} disabled={creating} className="flex-1">
-          {creating ? (
-            <div className="w-4 h-4 border-2 border-background/30 border-t-background animate-spin" />
-          ) : 'Adicionar'}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Page ─── */
-function IntegrationsPageContent() {
-  const { data: session, isPending } = useSession();
+/** ?add=binance opens the connect form (links from elsewhere, e.g. the empty portfolio). */
+function usePanel(): [Panel, (p: Panel) => void] {
+  const search = useSearchParams();
   const router = useRouter();
-  const isMobile = useIsMobile();
-  const [mounted, setMounted] = useState(false);
-  const [search, setSearch] = useState('');
-  const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
-  const [selectedAccount, setSelectedAccount] = useState<ExchangeAccount | null>(null);
-  const [dialogMode, setDialogMode] = useState<'add' | 'details' | null>(null);
-  const [pollFast, setPollFast] = useState(false);
-
-  // Read ?syncing=1 from URL in useEffect to avoid hydration mismatch (useSearchParams
-  // can cause server/client diff when used in initial render)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    queueMicrotask(() => {
-      setPollFast(params.get('syncing') === '1');
-      setMounted(true);
-    });
-  }, []);
-
-  useAutoSync({ pollFast });
-
-  const { data: accountsData = [], error: accountsError } = useExchangeAccounts();
-  const invalidateAccounts = useInvalidateExchangeAccounts();
-  const queryClient = useQueryClient();
-
-  // Map of exchange id → connected accounts
-  const accountsByExchange = useMemo(() => {
-    const map = new Map<string, ExchangeAccount[]>();
-    accountsData.forEach((a: ExchangeAccount) => {
-      const existing = map.get(a.exchange) || [];
-      existing.push(a);
-      map.set(a.exchange, existing);
-    });
-    return map;
-  }, [accountsData]);
-
-  const connectedIds = useMemo(
-    () => accountsData.map((a: ExchangeAccount) => a.exchange),
-    [accountsData]
+  const pathname = usePathname();
+  const [panel, setPanel] = useState<Panel>(null);
+  const fromUrl = search.get('add');
+  const urlIntegration = fromUrl ? getIntegrationById(fromUrl) : undefined;
+  const current: Panel = panel ?? (urlIntegration ? { kind: 'connect', integration: urlIntegration } : null);
+  const set = useCallback(
+    (p: Panel) => {
+      setPanel(p);
+      if (!p && fromUrl) router.replace(pathname, { scroll: false });
+    },
+    [fromUrl, pathname, router],
   );
+  return [current, set];
+}
 
-  useEffect(() => {
-    if (isPending) return;
-    if (!session) { router.push('/sign-in'); return; }
-  }, [session, isPending, router]);
+function Integrations() {
+  const { data: accounts = [], isLoading, error } = useExchangeAccounts();
+  const invalidate = useInvalidateExchangeAccounts();
+  const queryClient = useQueryClient();
+  const sync = useAutoSync();
+  const [panel, setPanel] = usePanel();
+  const close = useCallback(() => setPanel(null), [setPanel]);
+  useBackToClose(!!panel, close);
 
-  useEffect(() => {
-    if (accountsError) toast.error(accountsError.message || 'Erro ao carregar integrações');
-  }, [accountsError]);
+  const countBy = useMemo(() => accounts.reduce((m, a) => m.set(a.exchange, (m.get(a.exchange) ?? 0) + 1), new Map<string, number>()), [accounts]);
 
-  const handleSelect = useCallback((integration: Integration) => {
-    const accounts = accountsByExchange.get(integration.id);
-    if (accounts && accounts.length > 0) {
-      // Connected — show details of the first account (or the most recent)
-      setSelectedIntegration(integration);
-      setSelectedAccount(accounts[0]);
-      setDialogMode('details');
-    } else {
-      // Not connected — show add form
-      setSelectedIntegration(integration);
-      setSelectedAccount(null);
-      setDialogMode('add');
-    }
-  }, [accountsByExchange]);
-
-  const handleClose = useCallback(() => {
-    setSelectedIntegration(null);
-    setSelectedAccount(null);
-    setDialogMode(null);
-  }, []);
-
-  // Back gesture closes the drawer/dialog instead of leaving the page.
-  useBackToClose(!!dialogMode, handleClose);
-
-  const handleSuccess = useCallback(() => {
-    handleClose();
-    invalidateAccounts();
-  }, [handleClose, invalidateAccounts]);
-
-  // Optimistic remove with undo: the account leaves the list at once and the DELETE is
-  // only sent when the undo toast closes.
-  const handleRemove = useCallback(() => {
-    const account = selectedAccount;
-    if (!account) return;
+  // Optimistic remove with undo: the DELETE is only sent when the undo toast closes.
+  const remove = (account: ExchangeAccount) => {
     const key = ['exchange-accounts'];
     const before = queryClient.getQueryData<ExchangeAccount[]>(key);
-    handleClose();
+    close();
     runUndoable({
       message: `${account.name} removida`,
       apply: () => queryClient.setQueryData<ExchangeAccount[]>(key, (xs = []) => xs.filter((a) => a.id !== account.id)),
@@ -399,156 +73,137 @@ function IntegrationsPageContent() {
       commit: async ({ keepalive }) => {
         const res = await fetch(`/api/exchange-accounts?id=${account.id}`, { method: 'DELETE', credentials: 'include', keepalive });
         if (!res.ok) throw new Error(String(res.status));
-        invalidateAccounts();
+        invalidate();
         queryClient.invalidateQueries({ queryKey: ['portfolio'] });
         queryClient.invalidateQueries({ queryKey: ['trades'] });
       },
     });
-  }, [selectedAccount, handleClose, invalidateAccounts, queryClient]);
+  };
 
-  const filtered = EXCHANGE_INTEGRATIONS.filter((i) =>
-    search ? i.name.toLowerCase().includes(search.toLowerCase()) : true
-  );
 
-  const connectedCount = connectedIds.length;
-
-  // Show Skeleton until mounted AND session ready — avoids hydration mismatch
-  // (server has isPending=true, client may have isPending=false before hydrate)
-  if (!mounted || isPending) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[400px] flex items-center justify-center">
-          <div className="w-5 h-5 border-2 border-muted-foreground/20 border-t-muted-foreground animate-spin" />
-        </Skeleton>
-      </div>
-    );
-  }
-
-  // Drawer / Dialog content
-  const dialogContent = (() => {
-    if (!selectedIntegration || !dialogMode) return null;
-
-    if (dialogMode === 'details' && selectedAccount) {
-      return (
-        <IntegrationDetails
-          account={selectedAccount}
-          integration={selectedIntegration}
-          onClose={handleClose}
-          onRemove={handleRemove}
-        />
-      );
-    }
-
-    return (
-      <IntegrationForm
-        integration={selectedIntegration}
-        onSuccess={handleSuccess}
-        onCancel={handleClose}
-      />
-    );
-  })();
-
-  const dialogTitle = dialogMode === 'details' ? 'Detalhes da Integração' : 'Adicionar Integração';
-  const dialogDescription = dialogMode === 'details' ? 'Informações e credenciais' : 'Configura a ligação';
-
+  if (isLoading) return <IntegrationsSkeleton />;
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-8">
       <PageInfo>
-        <p>Liga as tuas contas para importar saldos e transações. As chaves de API ficam cifradas e só precisam de permissão de leitura.</p>
+        <p>Liga as tuas exchanges com uma chave só de leitura para importar saldos e trades. As chaves ficam cifradas e testamos cada uma antes de a guardar.</p>
       </PageInfo>
+      {error && <p className="text-sm text-destructive">Não foi possível carregar as tuas contas: {(error as Error).message}</p>}
 
-      {/* Search */}
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-        <div className="relative w-full sm:w-64">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <Input placeholder="Procurar..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
-        </div>
-        {connectedCount > 0 && (
-          <div className="flex items-center gap-1.5 self-start whitespace-nowrap bg-muted px-2.5 py-1 sm:self-auto">
-            <div className="h-1.5 w-1.5 rounded-full bg-success" />
-            <span className="text-xs text-muted-foreground">
-              {connectedCount} ligada{connectedCount !== 1 ? 's' : ''}
-            </span>
+      {accounts.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium">
+              Contas ligadas <span className="font-normal text-muted-foreground">· {accounts.length}</span>
+            </h2>
+            <Button variant="outline" size="sm" onClick={() => void sync.triggerSync()} disabled={sync.syncing || !sync.canSync}>
+              <RefreshCw className={`size-3.5 ${sync.syncing ? 'animate-spin' : ''}`} aria-hidden />
+              {sync.syncing ? 'A sincronizar' : 'Sincronizar agora'}
+            </Button>
           </div>
-        )}
-      </div>
+          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+            {accounts.map((a) => {
+              const integration = getIntegrationById(a.exchange);
+              return integration ? (
+                <li key={a.id}>
+                  <AccountRow account={a} integration={integration} onOpen={() => setPanel({ kind: 'details', account: a, integration })} />
+                </li>
+              ) : null;
+            })}
+          </ul>
+        </section>
+      )}
 
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="p-12 border border-border bg-card text-center">
-          <p className="text-muted-foreground">Nenhuma integração encontrada</p>
-        </div>
-      ) : (
-        <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((integration) => {
-            const isConnected = connectedIds.includes(integration.id);
-            return (
-              <button
-                key={integration.id}
-                onClick={() => handleSelect(integration)}
-                className="flex items-center gap-3 p-4 border border-border bg-card text-left transition-colors hover:bg-muted cursor-pointer group relative w-full"
-              >
-                {isConnected && <div className="absolute top-2 right-2 w-2 h-2 bg-success rounded-full" aria-label="Ligada" />}
-                {hasIcon(integration.id) ? (
-                  <div className="w-10 h-10 shrink-0"><IntegrationIcon id={integration.id} size={40} /></div>
-                ) : (
-                  <div className="w-10 h-10 flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ backgroundColor: integration.color }}>
-                    {integration.letter}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">{integration.name}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{integration.type}</p>
-                </div>
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium">{accounts.length ? 'Ligar outra exchange' : 'Liga a tua primeira exchange'}</h2>
+        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {EXCHANGE_INTEGRATIONS.map((i) => (
+            <li key={i.id}>
+              <button type="button" onClick={() => setPanel({ kind: 'connect', integration: i })} className="group flex w-full items-center gap-3 rounded-md border border-border bg-card p-3.5 text-left transition-colors hover:border-foreground/25 hover:bg-accent/40">
+                <ExchangeLogo integration={i} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{i.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{countBy.get(i.id) ? `${countBy.get(i.id)} ${countBy.get(i.id) === 1 ? 'conta ligada' : 'contas ligadas'}` : i.description}</span>
+                </span>
+                <Plus className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" aria-label="Ligar" />
               </button>
-            );
-          })}
-        </div>
-      )}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {/* Drawer (mobile) / Dialog (desktop) */}
-      {isMobile ? (
-        <Drawer open={!!dialogMode} onOpenChange={open => { if (!open) handleClose(); }}>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>{dialogTitle}</DrawerTitle>
-              <DrawerDescription>{dialogDescription}</DrawerDescription>
-            </DrawerHeader>
-            <div className="px-4 pb-6">{dialogContent}</div>
-          </DrawerContent>
-        </Drawer>
-      ) : (
-        <Dialog open={!!dialogMode} onOpenChange={open => { if (!open) handleClose(); }}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>{dialogTitle}</DialogTitle>
-              <DialogDescription>{dialogDescription}</DialogDescription>
-            </DialogHeader>
-            {dialogContent}
-          </DialogContent>
-        </Dialog>
-      )}
+      <PanelSheet panel={panel} onClose={close} existing={panel?.kind === 'connect' ? countBy.get(panel.integration.id) ?? 0 : 0} onConnected={() => (close(), invalidate())} onRemove={remove} />
     </div>
   );
 }
 
-export default function IntegrationsPage() {
+function AccountRow({ account, integration, onOpen }: { account: ExchangeAccount; integration: Integration; onOpen: () => void }) {
+  const status = !account.isActive ? { label: 'Em pausa', dot: 'bg-muted-foreground' } : account.lastSyncAt ? { label: 'Ativa', dot: 'bg-success' } : { label: 'À espera da 1.ª sincronização', dot: 'bg-amber-500' };
   return (
-    <Suspense
-      fallback={
-        <div className="space-y-6">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-10 w-64" />
-          <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-20" />
-            ))}
-          </div>
-        </div>
-      }
-    >
-      <IntegrationsPageContent />
-    </Suspense>
+    <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-accent/40">
+      <ExchangeLogo integration={integration} size={32} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{account.name}</span>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className={`size-1.5 rounded-full ${status.dot}`} aria-hidden />
+          {status.label}
+          {account.lastSyncAt && <span className="hidden sm:inline">· sincronizada {timeAgo(account.lastSyncAt)}</span>}
+        </span>
+      </span>
+      <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+    </button>
+  );
+}
+
+/** Dialog on desktop, bottom drawer on phones. */
+function PanelSheet({ panel, onClose, existing, onConnected, onRemove }: { panel: Panel; onClose: () => void; existing: number; onConnected: () => void; onRemove: (a: ExchangeAccount) => void }) {
+  const isMobile = useIsMobile();
+  if (!panel) return null;
+  const title = panel.kind === 'connect' ? `Ligar ${panel.integration.name}` : 'Conta ligada';
+  const description = panel.kind === 'connect' ? 'Precisas de uma chave de API só de leitura.' : 'Estado da sincronização e credenciais.';
+  const body =
+    panel.kind === 'connect' ? (
+      <ConnectForm integration={panel.integration} existing={existing} onSuccess={onConnected} onCancel={onClose} />
+    ) : (
+      <AccountDetails key={panel.account.id} account={panel.account} integration={panel.integration} onRemove={() => onRemove(panel.account)} />
+    );
+  if (isMobile) {
+    return (
+      <Drawer open onOpenChange={(o) => !o && onClose()}>
+        <DrawerContent>
+          <DrawerHeader className="text-left">
+            <DrawerTitle>{title}</DrawerTitle>
+            <DrawerDescription>{description}</DrawerDescription>
+          </DrawerHeader>
+          <div className="max-h-[75svh] overflow-y-auto px-4 pb-6">{body}</div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {body}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function IntegrationsSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-8" aria-busy="true">
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-32 rounded-md" />
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-[66px] rounded-md" />
+        ))}
+      </div>
+    </div>
   );
 }

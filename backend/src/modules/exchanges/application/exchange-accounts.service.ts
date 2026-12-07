@@ -3,7 +3,7 @@ import { invalid, notFound } from '../../../shared/errors/application-error';
 import { connectionErrorMessage } from '../domain/connection-error';
 import type { ExchangeCredentials, StoredExchangeAccount } from '../domain/exchange-account';
 import { maskStoredKey, previewKey } from '../domain/key-preview';
-import { requiresPassphrase } from '../domain/supported-exchanges';
+import { exchangeName, requiresPassphrase } from '../domain/supported-exchanges';
 import { ExchangeConnector } from './exchange-connector';
 import { CredentialCipher } from './ports/credential-cipher';
 import { ExchangeAccountChanges, ExchangeAccountRepository } from './ports/exchange-account.repository';
@@ -45,16 +45,15 @@ export class ExchangeAccountsService {
     return {
       id: a.id, name: a.name, exchange: a.exchange, isActive: a.isActive,
       lastSyncAt: a.lastSyncAt, lastSyncTradeCount: a.lastSyncTradeCount, createdAt: a.createdAt, updatedAt: a.updatedAt,
+      // Only the public key is previewed: no part of the secret or passphrase ever leaves the server.
       apiKeyPreview: this.preview(a.apiKey),
-      apiSecretPreview: this.preview(a.apiSecret),
       hasPassphrase: !!a.apiPassphrase,
-      apiPassphrasePreview: a.apiPassphrase ? this.preview(a.apiPassphrase) : null,
     };
   }
 
   /** Test the credentials, store them encrypted and start a first sync. */
   async connect(userId: string, input: NewAccountInput) {
-    if (requiresPassphrase(input.exchange) && !input.apiPassphrase) throw invalid('OKX requer uma passphrase de API');
+    if (requiresPassphrase(input.exchange) && !input.apiPassphrase) throw invalid(`A ${exchangeName(input.exchange)} pede também a passphrase da API`);
     await this.verify({ ...input, apiPassphrase: input.apiPassphrase ?? null });
     const account = await this.accounts.create({
       userId, name: input.name, exchange: input.exchange,

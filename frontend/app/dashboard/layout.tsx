@@ -92,7 +92,7 @@ export default function DashboardLayout({
             <ThemeToggle />
           </div>
         </header>
-        <main className="flex min-h-0 flex-1 flex-col overflow-auto pl-4 pr-[max(1rem,env(safe-area-inset-right))] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pl-6 lg:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pt-5 lg:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <main className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable] pl-4 pr-[max(1rem,env(safe-area-inset-right))] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pl-6 lg:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pt-5 lg:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <ErrorBoundary>
             {/* Page changes cross-fade (React view transitions; off with reduced motion). */}
             <ViewTransition name="page">

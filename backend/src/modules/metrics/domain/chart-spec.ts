@@ -86,13 +86,22 @@ export interface TableChart {
 export interface MapChart {
   kind: 'map';
   map: 'us-states' | 'world';
-  areas: { id: string; label: string; value: number | null }[];
+  /** `group` is the region (continent, US census region) the reader can zoom into. */
+  areas: { id: string; label: string; value: number | null; group?: string }[];
   format: ValueFormat;
   mid?: number;
   higherIsBetter?: boolean;
   legend?: { value: number; label: string }[];
   /** Day the values refer to (shown as "Dados até"). */
   date?: number;
+  /** Other dates the reader can pick, oldest first; `values` follow the order of `areas`. */
+  frames?: MapFrame[];
+}
+
+export interface MapFrame {
+  date: number;
+  label: string;
+  values: (number | null)[];
 }
 
 export type Chart = TimeChart | HeatmapChart | BarChart | TableChart | MapChart;

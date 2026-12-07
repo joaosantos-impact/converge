@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 /* Mirror of backend/src/metrics/spec.ts — keep both in sync. */
 export type ColorRole = 's1' | 's2' | 's3' | 's4' | 's5' | 's6' | 's7' | 's8' | 'ink' | 'ink2' | 'muted';
-export type ValueFormat = 'usd' | 'pct' | 'num' | 'ratio' | 'risk' | 'compact' | 'multiple';
+export type ValueFormat = 'usd' | 'eur' | 'pct' | 'num' | 'ratio' | 'risk' | 'compact' | 'multiple';
 
 export interface Line {
   label: string;
@@ -84,13 +84,16 @@ export interface TableChart {
 export interface MapChart {
   kind: 'map';
   map: 'us-states' | 'world';
-  areas: { id: string; label: string; value: number | null }[];
+  /** `group` is the region (continent, US census region) the reader can zoom into. */
+  areas: { id: string; label: string; value: number | null; group?: string }[];
   format: ValueFormat;
   mid?: number;
   higherIsBetter?: boolean;
   legend?: { value: number; label: string }[];
   /** Day the values refer to (shown as "Dados até"). */
   date?: number;
+  /** Other dates the reader can pick, oldest first; `values` follow the order of `areas`. */
+  frames?: { date: number; label: string; values: (number | null)[] }[];
 }
 
 export type Chart = TimeChart | HeatmapChart | BarChart | TableChart | MapChart;
@@ -180,7 +183,7 @@ export interface LiquidityDashboard {
 
 /* ─── API ─── */
 
-async function getJson<T>(url: string): Promise<T> {
+export async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: 'include' });
   if (!res.ok) throw new Error(await errorMessage(res));
   const text = await res.text();
@@ -287,6 +290,13 @@ export function formatValue(v: number | null | undefined, format: ValueFormat, s
       if (a >= 1e6) return sign + '$' + compact(a, short ? 1 : 2);
       const digits = a >= 1000 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 4 : 8;
       return sign + '$' + a.toLocaleString('pt-PT', { maximumFractionDigits: short ? Math.min(digits, a >= 10 ? 0 : digits) : digits });
+    }
+    case 'eur': {
+      const a = Math.abs(v);
+      const sign = v < 0 ? '-' : '';
+      if (a >= 1e6) return sign + compact(a, short ? 1 : 2) + ' €';
+      const digits = a >= 1000 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 4 : 8;
+      return sign + a.toLocaleString('pt-PT', { maximumFractionDigits: short ? Math.min(digits, a >= 10 ? 0 : digits) : digits }) + ' €';
     }
     case 'pct': {
       // Up to 2 decimals below 10% (3,75%), 1 below 100%, none above; trailing zeros dropped.

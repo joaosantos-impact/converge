@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LruCache } from '../../../shared/cache/lru-cache';
 import { averageCostPnl, RealisedPnl } from '../domain/average-cost-pnl';
+import { DailyFlow, dailyFlows } from '../domain/daily-flows';
 import { baseAsset, delistedKey, StoredTrade, TradeView } from '../domain/trade';
 import { emptyTradePage, TradeFilters, tradePage, TradePage } from '../domain/trade-page';
 import { cashFlows, emptyStats, tradingStats, TradingStats } from '../domain/trading-stats';
@@ -59,6 +60,14 @@ export class TradesService {
     const usd = all.filter((t) => isUsdSpot({ ...t, marketType: 'spot' }));
     const flows = cashFlows(usd, buildPriceMap(usd));
     return { totalBuyCost: flows.buyCost, totalSellRevenue: flows.sellRevenue, totalAmountBought: flows.amountBought, tradeCount: all.length };
+  }
+
+  /** Buys and sells per day since `since`, for marking them on the portfolio chart. */
+  async dailyFlows(userId: string, since: Date): Promise<DailyFlow[]> {
+    const accounts = await this.trades.accountsOf(userId);
+    if (accounts.length === 0) return [];
+    const trades = await this.trades.find({ accountIds: accounts.map((a) => a.id), since, marketType: 'spot' }, MAX_TRADES);
+    return dailyFlows(trades);
   }
 
   private async loadHistory(accounts: Account[], query: TradeListQuery): Promise<TradeHistory> {

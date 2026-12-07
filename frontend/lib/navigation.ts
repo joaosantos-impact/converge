@@ -1,4 +1,4 @@
-import { Droplets, LayoutGrid, Gauge, Link2, Settings, TrendingDown, Wallet, type LucideIcon } from 'lucide-react';
+import { Coins, Droplets, LayoutGrid, Gauge, Link2, Settings, TrendingDown, Wallet, type LucideIcon } from 'lucide-react';
 
 /** The app's pages, shared by the sidebar, the command menu and the keyboard shortcuts. */
 export interface NavItem {
@@ -16,6 +16,7 @@ export const MAIN_NAV: NavItem[] = [
 ];
 
 export const MARKET_NAV: NavItem[] = [
+  { title: 'Moedas', href: '/dashboard/moedas', icon: Coins, description: 'Preços e variações das principais criptomoedas', key: 'o' },
   { title: 'Risco crypto', href: '/dashboard/risk', icon: Gauge, description: 'Risco agregado do mercado crypto', key: 'r' },
   { title: 'Risco de recessão', href: '/dashboard/recession', icon: TrendingDown, description: 'Probabilidade de recessão nos EUA', key: 'c' },
   { title: 'Liquidez', href: '/dashboard/liquidity', icon: Droplets, description: 'Risco de liquidez macro', key: 'l' },

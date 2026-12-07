@@ -42,7 +42,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export default function LandingPage() {
   const { data: session, isPending } = useSession();
   const loggedIn = !isPending && !!session;
-  const cta = loggedIn ? { href: '/dashboard', label: 'Ir para o dashboard' } : { href: '/sign-up', label: 'Começar grátis' };
+  const cta = loggedIn ? { href: '/dashboard/portfolio', label: 'Ir para o dashboard' } : { href: '/sign-up', label: 'Começar grátis' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -115,16 +115,15 @@ function Nav({ loggedIn }: { loggedIn: boolean }) {
               Entrar
             </Link>
           )}
-          <PrimaryButton cta={loggedIn ? { href: '/dashboard', label: 'Dashboard' } : { href: '/sign-up', label: 'Começar' }} />
+          <PrimaryButton cta={loggedIn ? { href: '/dashboard/portfolio', label: 'Dashboard' } : { href: '/sign-up', label: 'Começar' }} />
         </div>
       </nav>
     </header>
   );
 }
 
-/** Big headline with the white → grey fade used across the page. */
-function GradientHeading({ as: Tag = 'h2', className = '', children }: { as?: 'h1' | 'h2'; className?: string; children: ReactNode }) {
-  return <Tag className={`font-display text-balance bg-gradient-to-b from-white via-white to-white/45 bg-clip-text font-medium tracking-[-0.035em] text-transparent ${className}`}>{children}</Tag>;
+function Heading({ className = '', children }: { className?: string; children: ReactNode }) {
+  return <h2 className={`font-display text-balance font-medium tracking-[-0.03em] ${className}`}>{children}</h2>;
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
@@ -140,48 +139,23 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
 }
 
 function Hero({ cta }: { cta: Cta }) {
-  const rise = (delay: number) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease: EASE, delay } });
+  const rise = (delay: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay } });
   return (
-    <section className="relative px-5 pb-14 pt-32 sm:px-6 md:pb-16 md:pt-36">
-      <HeroBackdrop />
-      <div className="relative mx-auto max-w-4xl text-center">
-        <motion.a {...rise(0)} href="#produto" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-white/65 transition-colors hover:border-white/20 hover:text-white">
-          <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" aria-hidden />
-          Portfolio, risco e métricas de mercado
-        </motion.a>
-        <motion.div {...rise(0.08)}>
-          <GradientHeading as="h1" className="text-[2.75rem] leading-[1.02] sm:text-6xl md:text-7xl lg:text-[5rem]">
-            O teu portfolio <br className="hidden md:block" />
-            e o mercado, <br className="hidden md:block" />
-            num só lugar.
-          </GradientHeading>
-        </motion.div>
-        <motion.p {...rise(0.18)} className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-white/55 md:text-lg">
-          Junta todas as tuas exchanges num só portfolio e lê o mercado com o risco de cada moeda e mais de 300 métricas, atualizadas todos os dias.
-        </motion.p>
-        <motion.div {...rise(0.28)} className="mt-10 flex flex-col items-center gap-4">
-          <PrimaryButton cta={cta} size="lg" />
-          <p className="text-xs text-white/40">Gratuito · Sem cartão de crédito · Só leitura</p>
+    <section className="relative px-5 pb-12 pt-28 sm:px-6 md:pb-14 md:pt-36">
+      <div className="pointer-events-none absolute left-1/2 top-[-20rem] h-[32rem] w-[56rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.06] blur-[120px]" aria-hidden />
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
+        <motion.h1 {...rise(0)} className="font-display max-w-[52rem] text-[2.5rem] font-medium leading-[1.04] tracking-[-0.03em] sm:text-5xl lg:text-[3.75rem]">
+          O teu portfolio <br className="hidden lg:block" />e o mercado, <span className="text-white/40">num só lugar.</span>
+        </motion.h1>
+        <motion.div {...rise(0.12)} className="max-w-sm md:pb-1.5">
+          <p className="text-[15px] leading-relaxed text-white/55">Junta as tuas exchanges num só portfolio e lê o mercado com o risco de cada moeda e mais de 300 métricas, atualizadas todos os dias.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <PrimaryButton cta={cta} />
+            <span className="text-xs text-white/40">Grátis · Só leitura</span>
+          </div>
         </motion.div>
       </div>
     </section>
-  );
-}
-
-function HeroBackdrop() {
-  return (
-    <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden>
-      <div
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 60% 55% at 50% 0%, black 30%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 60% 55% at 50% 0%, black 30%, transparent 75%)',
-        }}
-      />
-      <div className="absolute left-1/2 top-[-18rem] h-[36rem] w-[60rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.09] blur-[120px]" />
-    </div>
   );
 }
 
@@ -240,7 +214,7 @@ function Pillars() {
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <Reveal className="md:sticky md:top-28 md:self-start">
           <Eyebrow>Porquê o Converge</Eyebrow>
-          <GradientHeading className="text-4xl leading-[1.05] md:text-5xl">Menos separadores. Mais clareza.</GradientHeading>
+          <Heading className="text-3xl leading-[1.08] md:text-[2.75rem]">Menos separadores. <span className="text-white/40">Mais clareza.</span></Heading>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/50">Deixa de saltar entre exchanges, folhas de cálculo e sites de gráficos.</p>
         </Reveal>
         <ol className="border-t border-white/10">
@@ -268,7 +242,7 @@ function Features() {
     <section id="funcionalidades" className="scroll-mt-20 px-5 py-24 sm:px-6 md:py-32">
       <Reveal className="mx-auto max-w-2xl text-center">
         <Eyebrow>Funcionalidades</Eyebrow>
-        <GradientHeading className="text-4xl leading-[1.05] md:text-6xl">Tudo o que precisas para decidir.</GradientHeading>
+        <Heading className="text-3xl leading-[1.08] md:text-5xl">Tudo o que precisas <span className="text-white/40">para decidir.</span></Heading>
       </Reveal>
       <div className="mx-auto mt-16 grid max-w-6xl items-center gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_20rem_minmax(0,1fr)] lg:gap-12">
         <FeatureColumn items={left} align="right" />
@@ -345,7 +319,7 @@ function Pricing({ cta }: { cta: Cta }) {
     <section id="precos" className="scroll-mt-20 px-5 py-24 sm:px-6 md:py-32">
       <Reveal className="mx-auto max-w-2xl text-center">
         <Eyebrow>Preço</Eyebrow>
-        <GradientHeading className="text-4xl leading-[1.05] md:text-6xl">Grátis. Sem truques.</GradientHeading>
+        <Heading className="text-3xl leading-[1.08] md:text-5xl">Grátis. <span className="text-white/40">Sem truques.</span></Heading>
         <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-white/50">O Converge é gratuito para uso pessoal, sem limites escondidos.</p>
       </Reveal>
       <Reveal delay={0.1} className="relative mx-auto mt-14 max-w-md">
@@ -379,7 +353,7 @@ function FinalCta({ cta }: { cta: Cta }) {
     <section className="relative overflow-hidden px-5 py-28 sm:px-6 md:py-40">
       <div className="pointer-events-none absolute bottom-[-20rem] left-1/2 h-[32rem] w-[56rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.08] blur-[120px]" aria-hidden />
       <Reveal className="relative mx-auto max-w-3xl text-center">
-        <GradientHeading className="text-4xl leading-[1.02] sm:text-5xl md:text-7xl">Começa hoje. Demora dois minutos.</GradientHeading>
+        <Heading className="text-3xl leading-[1.05] sm:text-4xl md:text-6xl">Começa hoje. <span className="text-white/40">Demora dois minutos.</span></Heading>
         <p className="mx-auto mt-6 max-w-md text-[15px] leading-relaxed text-white/50">Cria a conta, liga uma exchange com uma chave só de leitura e o teu portfolio aparece.</p>
         <div className="mt-10 flex justify-center">
           <PrimaryButton cta={cta} size="lg" />

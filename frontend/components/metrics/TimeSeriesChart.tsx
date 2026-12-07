@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { formatDay, formatTicks, formatValue, type Line, type TimeChart } from '@/lib/metrics';
 import { useChartTheme, type ChartTheme } from './chart-theme';
 
 const RANGES = [
+  { id: '1m', label: '1M', days: 30 },
+  { id: '3m', label: '3M', days: 91 },
   { id: '1y', label: '1A', days: 365 },
   { id: '4y', label: '4A', days: 1461 },
   { id: '10y', label: '10A', days: 3652 },
@@ -485,7 +487,7 @@ export function TimeSeriesChart({ chart, height: fixedHeight = 440 }: { chart: T
       </div>
       <div ref={wrapRef} className={fill ? 'relative min-h-0 w-full flex-1' : 'relative w-full'} style={fill ? { minHeight: MIN_FILL_HEIGHT } : { height }}>
         <svg ref={svgRef} width={width} height={height} className={fill ? 'absolute inset-0 block' : 'block'} role="img" aria-label="Gráfico" />
-        {hover && hover.rows.length > 0 && <Tooltip hover={hover} width={width} isDate={isDate} />}
+        {hover && hover.rows.length > 0 && <Tooltip hover={hover} width={width} height={height} isDate={isDate} />}
       </div>
       {chart.xLabel && <p className="mt-1 text-center text-[11px] text-muted-foreground">{chart.xLabel}</p>}
     </div>
@@ -549,12 +551,24 @@ function RiskScaleLegend({ th, scale = ['0', '1 risco'] }: { th: ChartTheme; sca
   );
 }
 
-function Tooltip({ hover, width, isDate }: { hover: Hover; width: number; isDate: boolean }) {
+/**
+ * Kept inside the plot: a tooltip hanging below the card made the page scroll, the
+ * scrollbar narrowed the chart, the tooltip moved and the scrollbar went away, in a loop.
+ */
+function Tooltip({ hover, width, height, isDate }: { hover: Hover; width: number; height: number; isDate: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const top = Math.max(0, hover.py - 20);
+  // Its height is only known once drawn: pull it up before paint if it would hang below.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) el.style.top = `${Math.max(0, Math.min(top, height - el.offsetHeight))}px`;
+  }, [top, height, hover]);
   const left = hover.px > width * 0.6;
   return (
     <div
+      ref={ref}
       className="pointer-events-none absolute z-10 min-w-[180px] max-w-[300px] rounded-md border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg"
-      style={{ top: Math.max(0, hover.py - 20), left: left ? undefined : hover.px + 14, right: left ? width - hover.px + 14 : undefined }}
+      style={{ top, left: left ? undefined : hover.px + 14, right: left ? width - hover.px + 14 : undefined }}
     >
       <div className="mb-1 font-medium">{isDate ? formatDay(hover.x) : `Dia ${hover.x.toLocaleString('pt-PT')}`}</div>
       {hover.marker && <div className="mb-1 text-muted-foreground">{hover.marker}</div>}

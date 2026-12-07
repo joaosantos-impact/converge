@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { TradesService } from '../../trades/application/trades.service';
+import type { DailyFlow } from '../../trades/domain/daily-flows';
 import { assetPosition, AssetPosition, emptyPosition } from '../domain/asset-position';
 import { HistoryRange, rangeStart } from '../domain/history-range';
 import { aggregateHoldings, changeSince, exchangeShares, ExchangeShare, Holding, totalValue, withoutDust } from '../domain/holdings';
-import { downsample, ValuePoint } from '../domain/lttb';
+import { downsample, lastPerDay, ValuePoint } from '../domain/lttb';
 import { paginate, Pagination } from '../domain/pagination';
 import { PortfolioRepository } from './ports/portfolio.repository';
 
@@ -18,6 +19,12 @@ export interface PortfolioOverview {
   pagination: Pagination;
 }
 
+/** The portfolio's value over time and the days with buys or sells. */
+export interface PortfolioHistory {
+  points: ValuePoint[];
+  flows: DailyFlow[];
+}
+
 export interface OverviewQuery {
   page: number;
   perPage: number;
@@ -26,7 +33,8 @@ export interface OverviewQuery {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_HISTORY_POINTS = 200;
+/** About four years of daily points before the shape is thinned. */
+const MAX_HISTORY_POINTS = 1500;
 
 /** The user's holdings, their history and per-asset P&L. */
 @Injectable()
@@ -61,10 +69,11 @@ export class PortfolioService {
     return balances ? assetPosition(asset, balances, trades) : emptyPosition(asset);
   }
 
-  async history(userId: string, range: HistoryRange): Promise<ValuePoint[]> {
-    const snapshots = await this.portfolio.snapshotsSince(userId, rangeStart(range));
+  async history(userId: string, range: HistoryRange): Promise<PortfolioHistory> {
+    const since = rangeStart(range);
+    const [snapshots, flows] = await Promise.all([this.portfolio.snapshotsSince(userId, since), this.trades.dailyFlows(userId, since)]);
     const points = snapshots.map((s) => ({ timestamp: s.timestamp.toISOString(), value: s.totalUsdValue }));
-    return downsample(points, MAX_HISTORY_POINTS);
+    return { points: downsample(range === '24h' ? points : lastPerDay(points), MAX_HISTORY_POINTS), flows };
   }
 }
 

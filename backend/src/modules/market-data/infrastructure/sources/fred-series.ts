@@ -40,6 +40,7 @@ export const FRED_SERIES: Record<string, string> = {
 
   // ── Money, banking & finance ──
   DTWEXBGS: 'Nominal broad US dollar index|index',
+  DEXUSEU: 'US dollars to one euro|USD',
   CURRCIR: 'Currency in circulation|USD bn',
   M1SL: 'M1 money supply|USD bn',
   M2SL: 'M2 money supply|USD bn',

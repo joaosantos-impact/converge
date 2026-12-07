@@ -70,6 +70,7 @@ function compactBars(chart: BarChart) {
 
 function compactMap(chart: MapChart) {
   for (const a of chart.areas) a.value = a.value === null ? null : roundSig(a.value, 5);
+  for (const f of chart.frames ?? []) f.values = roundNullable(f.values, 4);
 }
 
 function compactTable(chart: TableChart) {

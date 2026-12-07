@@ -1,5 +1,7 @@
 'use client';
 
+import { BrandLoader } from './BrandLoader';
+
 /**
  * Square spinner — the standard loading indicator for Converge.
  * Use this everywhere instead of circular spinners or raw skeleton blocks.
@@ -16,9 +18,7 @@ export function Spinner({ size = 'md', className = '' }: { size?: 'sm' | 'md' | 
  */
 export function PageSpinner() {
   return (
-    <div className="flex items-center justify-center py-32">
-      <Spinner size="lg" />
-    </div>
+    <BrandLoader className="py-32" />
   );
 }
 
@@ -27,8 +27,6 @@ export function PageSpinner() {
  */
 export function SkeletonSpinner({ height = 'h-[400px]' }: { height?: string }) {
   return (
-    <div className={`${height} flex items-center justify-center`}>
-      <Spinner />
-    </div>
+    <BrandLoader className={height} />
   );
 }
