@@ -10,7 +10,7 @@ import { firstComponent, percentileRanks } from '../src/modules/metrics/domain/m
 import type { TS } from '../src/modules/metrics/domain/math/time-series';
 import { liquidityDashboard } from '../src/modules/metrics/domain/liquidity-risk';
 import { regimeAt, regimeOfYear, termYear } from '../src/modules/metrics/domain/politics';
-import { indicatorRisk, recessionDashboard } from '../src/modules/metrics/domain/recession-risk';
+import { indicatorRisk, readingOf, recessionDashboard, RECESSION_INDICATORS } from '../src/modules/metrics/domain/recession-risk';
 import { ShillerMonthly, totalReturn } from '../src/modules/metrics/domain/sp500';
 
 const months = (fromYear: number, n: number) => Array.from({ length: n }, (_, i) => dayOf(fromYear, i));
@@ -130,6 +130,18 @@ describe('macro dashboards', () => {
     assert.ok(d.summary !== null && d.summary >= 0 && d.summary <= 1);
     assert.equal(d.categories.length, 4);
     assert.ok(d.chart.regions && d.chart.regions.length > 0);
+  });
+
+  it('reads each indicator in its own unit: a rate as a level, growth as a change', () => {
+    const ind = (id: string) => RECESSION_INDICATORS.find((i) => i.id === id)!;
+    const s = (v: number[]): TS => ({ t: v.map((_, i) => i), v });
+    const unrate = readingOf(ind('UNRATE'), s([4.1, 4.4]), s([NaN, 0.3]));
+    assert.deepEqual([unrate.level, unrate.levelUnit, unrate.change, unrate.changeUnit, unrate.period], [4.4, '%', 0.3, 'p.p.', 'em 3 meses']);
+    const payems = readingOf(ind('PAYEMS'), s([159000, 159400]), s([0.2, NaN]));
+    assert.deepEqual([payems.level, payems.change, payems.changeUnit], [null, 0.2, '%']);
+    const curve = readingOf(ind('T10Y3M'), s([0.4, 0.52]), s([0.4, 0.52]));
+    assert.deepEqual([curve.level, curve.levelUnit, curve.change], [0.52, 'p.p.', null]);
+    assert.equal(readingOf(ind('GDPC1'), s([1]), s([0.6])).period, 'no último trimestre');
   });
 
   it('publishes a liquidity risk in 0–1 with positive loadings', async () => {

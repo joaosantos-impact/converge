@@ -18,7 +18,7 @@ export function RiskMeter({ value }: { value: number | null }) {
   const th = useChartTheme();
   return (
     <div className="relative h-1.5 w-full rounded-full bg-muted" aria-hidden>
-      {value !== null && <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(2, value * 100)}%`, background: th.riskLine(value) }} />}
+      {value !== null && <div className="chart-grow-x absolute inset-y-0 left-0 origin-left rounded-full" style={{ width: `${Math.max(2, value * 100)}%`, background: th.riskLine(value) }} />}
     </div>
   );
 }

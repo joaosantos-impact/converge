@@ -4,6 +4,7 @@ import { useState } from 'react';
 import * as d3 from 'd3';
 import { formatTicks, formatValue, type BarChart } from '@/lib/metrics';
 import { useChartTheme } from './chart-theme';
+import { stagger } from '@/lib/chart-motion';
 
 /**
  * Vertical bars for few categories; horizontal bars (sorted list) when there are many
@@ -53,8 +54,14 @@ export function BarsChart({ chart }: { chart: BarChart }) {
                 <span className="relative h-3.5 flex-1">
                   {min < 0 && <span className="absolute inset-y-[-2px] w-px bg-muted-foreground/50" style={{ left: `${zero}%` }} />}
                   <span
-                    className={`absolute inset-y-0 ${ok && v < 0 ? 'rounded-l-[4px]' : 'rounded-r-[4px]'}`}
-                    style={{ left: `${left}%`, width: `${Math.max(w, 0.5)}%`, background: ok ? colorFor(0, i, v) : 'transparent' }}
+                    className={`chart-grow-x absolute inset-y-0 ${ok && v < 0 ? 'rounded-l-[4px]' : 'rounded-r-[4px]'}`}
+                    style={{
+                      left: `${left}%`,
+                      width: `${Math.max(w, 0.5)}%`,
+                      background: ok ? colorFor(0, i, v) : 'transparent',
+                      transformOrigin: ok && v < 0 ? 'right' : 'left',
+                      animationDelay: stagger(i, chart.categories.length, 500),
+                    }}
                   />
                 </span>
                 <span className="w-12 shrink-0 text-right tabular-nums">{formatValue(v, chart.format)}</span>
@@ -102,8 +109,14 @@ export function BarsChart({ chart }: { chart: BarChart }) {
                         <div key={s.label} className="relative flex-1">
                           {ok && (
                             <div
-                              className={`absolute inset-x-0 ${v >= 0 ? 'rounded-t-[4px]' : 'rounded-b-[4px]'}`}
-                              style={{ top: `${pct(Math.max(v, 0))}%`, height: `${(Math.abs(v) / range) * 100}%`, background: colorFor(si, i, v) }}
+                              className={`chart-grow-y absolute inset-x-0 ${v >= 0 ? 'rounded-t-[4px]' : 'rounded-b-[4px]'}`}
+                              style={{
+                                top: `${pct(Math.max(v, 0))}%`,
+                                height: `${(Math.abs(v) / range) * 100}%`,
+                                background: colorFor(si, i, v),
+                                transformOrigin: v >= 0 ? 'bottom' : 'top',
+                                animationDelay: stagger(i, chart.categories.length, 350),
+                              }}
                             />
                           )}
                         </div>

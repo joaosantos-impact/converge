@@ -162,11 +162,32 @@ export interface RiskHistory {
 export type RecessionCategory = 'employment' | 'income' | 'production' | 'rates';
 
 /** Macro recession risk (GET /api/metrics/dashboards/recession-risk). */
+/** An indicator's own reading: its level where it has a known unit, and the change its risk is measured on. */
+export interface Reading {
+  level: number | null;
+  levelUnit: ReadingUnit | null;
+  change: number | null;
+  changeUnit: ReadingUnit | null;
+  period: string | null;
+}
+export type ReadingUnit = '%' | 'p.p.' | 'h';
+
+/** "4,4%", "+0,3 p.p.", "−0,1 h": up to 2 decimals below 10, 1 above; changes carry their sign. */
+export function formatReading(v: number | null, unit: ReadingUnit | null, signed = false): string {
+  if (v === null || !Number.isFinite(v)) return '—';
+  const digits = Math.abs(v) >= 10 ? 1 : 2;
+  const r = Math.round(v * 10 ** digits) / 10 ** digits || 0;
+  // Levels keep one decimal ("4,0%", not "4%"), as rates are usually quoted.
+  const n = Math.abs(r).toLocaleString('pt-PT', { minimumFractionDigits: signed ? 0 : 1, maximumFractionDigits: digits });
+  const sign = r < 0 ? '−' : signed && r > 0 ? '+' : '';
+  return `${sign}${n}${unit === '%' ? '%' : unit ? ` ${unit}` : ''}`;
+}
+
 export interface RecessionDashboard {
   asOf: number | null;
   summary: number | null;
   categories: { id: RecessionCategory; label: string; weight: number; value: number | null }[];
-  indicators: { id: string; title: string; about: string; category: RecessionCategory; value: number | null; asOf: number | null }[];
+  indicators: { id: string; title: string; about: string; category: RecessionCategory; value: number | null; asOf: number | null; reading?: Reading }[];
   /** Corporate bond spreads in percentage points (a separate card, outside the summary). */
   credit: { id: string; title: string; about: string; value: number | null; asOf: number | null }[];
   chart: TimeChart;

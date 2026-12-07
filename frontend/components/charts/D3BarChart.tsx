@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { CHART_ENTRANCE_MS, useEntrance } from '@/lib/chart-motion';
 import * as d3 from 'd3';
 import { createD3Tooltip } from '@/lib/d3-tooltip';
 
@@ -39,8 +40,17 @@ export function D3BarChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
+  const entrance = useEntrance();
+
   useEffect(() => {
     if (!containerRef.current || !svgRef.current || !data.length) return;
+    // "Fresh" also covers the second run React makes of every effect in development.
+    const fresh = entrance() < 0.1;
+    const grow = <S extends d3.Selection<SVGRectElement, BarDataPoint, SVGGElement, unknown>>(bars: S, from: (b: S) => void, to: (t: d3.Transition<SVGRectElement, BarDataPoint, SVGGElement, unknown>) => void) => {
+      if (!fresh) return;
+      from(bars);
+      to(bars.transition().duration(CHART_ENTRANCE_MS * 0.8).delay((_, i) => i * 40).ease(d3.easeCubicOut));
+    };
 
     d3.select(svgRef.current).selectAll('*').remove();
 
@@ -73,7 +83,7 @@ export function D3BarChart({
 
       const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
-      g.selectAll('rect')
+      const hbars = g.selectAll<SVGRectElement, BarDataPoint>('rect')
         .data(data)
         .join('rect')
         .attr('y', (d) => yScale(d.label)!)
@@ -88,6 +98,7 @@ export function D3BarChart({
           tooltip.show(event, `${d.label}: ${formatValue(d.value)}`);
         })
         .on('mouseout', () => tooltip.hide());
+      grow(hbars, (b) => b.attr('width', 0), (t) => t.attr('width', (d) => xScale(d.value)));
 
       g.append('g')
         .attr('transform', `translate(0, 0)`)
@@ -150,7 +161,7 @@ export function D3BarChart({
           .attr('opacity', 0.3);
       }
 
-      g.selectAll('rect')
+      const vbars = g.selectAll<SVGRectElement, BarDataPoint>('rect')
         .data(data)
         .join('rect')
         .attr('x', (d) => xScale(d.label)!)
@@ -165,6 +176,11 @@ export function D3BarChart({
           tooltip.show(event, `${d.label}: ${formatValue(d.value)}`);
         })
         .on('mouseout', () => tooltip.hide());
+      grow(
+        vbars,
+        (b) => b.attr('y', yScale(0)).attr('height', 0),
+        (t) => t.attr('y', (d) => (d.value >= 0 ? yScale(d.value) : yScale(0))).attr('height', (d) => Math.abs(yScale(d.value) - yScale(0))),
+      );
 
       g.append('g')
         .attr('transform', `translate(0, ${innerHeight})`)
@@ -185,7 +201,7 @@ export function D3BarChart({
 
       g.selectAll('.domain, .tick line').remove();
     }
-  }, [data, height, formatValue, horizontal, showMax, diverging, wide]);
+  }, [data, height, formatValue, horizontal, showMax, diverging, wide, entrance]);
 
   if (!data.length) return null;
 

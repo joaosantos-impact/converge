@@ -12,16 +12,27 @@ import { ConvergeLogo } from '@/components/ConvergeLogo';
 const EXCHANGES = ['Binance', 'Coinbase', 'Kraken', 'Bybit', 'OKX', 'KuCoin', 'MEXC'];
 
 const SHOWCASE = [
-  { id: 'portfolio', label: 'Portfolio', src: '/landing/portfolio.webp', alt: 'Página do portfolio: valor total, alocação por ativo e histórico do valor' },
   { id: 'risco', label: 'Risco', src: '/landing/risco.webp', alt: 'Dashboard de risco crypto: risco agregado ao longo do tempo e indicadores por categoria' },
-  { id: 'metricas', label: 'Métricas', src: '/landing/metricas.webp', alt: 'Página de métricas: cartões com um gráfico miniatura de cada métrica' },
+  { id: 'portfolio', label: 'Portfolio', src: '/landing/portfolio.webp', alt: 'Página do portfolio: valor total e cada ativo com as suas exchanges, preço e alocação' },
+  { id: 'metricas', label: 'Métricas', src: '/landing/metricas.webp', alt: 'Página de métricas on-chain: tabela de métricas e o gráfico da selecionada' },
 ] as const;
 
-const PILLARS = [
-  { title: 'Um só portfolio', text: 'Liga as tuas exchanges e vê tudo somado por ativo: valor, alocação, P&L e o histórico do teu portfolio.' },
-  { title: 'O risco do mercado, de 0 a 1', text: 'Um número simples para cada moeda e para o mercado, a partir de indicadores de preço, on-chain e sociais.' },
-  { title: 'Mais de 300 métricas', text: 'On-chain, derivados, macro, inflação, emprego e fundamentais do S&P 500. Atualizadas todos os dias.' },
-  { title: 'Só leitura, sempre', text: 'Usamos API keys sem permissão de trading nem levantamentos. Nunca tocamos nos teus fundos.' },
+/** 3D renders made for this page (black and chrome); width and height are the files' own. */
+const ART = {
+  coin: { src: '/landing/3d-hero.webp', width: 889, height: 994 },
+  coins: { src: '/landing/3d-portfolio.webp', width: 891, height: 1022 },
+  gauge: { src: '/landing/3d-risk.webp', width: 1108, height: 587 },
+  bars: { src: '/landing/3d-metrics.webp', width: 1136, height: 785 },
+  shield: { src: '/landing/3d-shield.webp', width: 812, height: 1051 },
+};
+
+type Art = (typeof ART)[keyof typeof ART];
+
+const PILLARS: { title: string; text: string; art: Art; wide: boolean; imgClass: string }[] = [
+  { title: 'Um só portfolio', text: 'Liga as tuas exchanges e vê tudo somado por ativo: valor, alocação, P&L e o histórico do teu portfolio.', art: ART.coins, wide: false, imgClass: 'right-[-3%] bottom-[-22%] w-[56%]' },
+  { title: 'O risco do mercado, de 0 a 1', text: 'Um número simples para cada moeda e para o mercado, a partir de indicadores de preço, on-chain e sociais.', art: ART.gauge, wide: true, imgClass: 'right-[3%] bottom-[-2%] w-[56%]' },
+  { title: 'Mais de 300 métricas', text: 'On-chain, derivados, macro, inflação, emprego e fundamentais do S&P 500. Atualizadas todos os dias.', art: ART.bars, wide: true, imgClass: 'right-[-3%] bottom-[-10%] w-[62%]' },
+  { title: 'Só leitura, sempre', text: 'Usamos API keys sem permissão de trading nem levantamentos. Nunca tocamos nos teus fundos.', art: ART.shield, wide: false, imgClass: 'right-[-4%] bottom-[-16%] w-[52%]' },
 ];
 
 const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
@@ -141,21 +152,36 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
 function Hero({ cta }: { cta: Cta }) {
   const rise = (delay: number) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay } });
   return (
-    <section className="relative px-5 pb-12 pt-28 sm:px-6 md:pb-14 md:pt-36">
-      <div className="pointer-events-none absolute left-1/2 top-[-20rem] h-[32rem] w-[56rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.06] blur-[120px]" aria-hidden />
-      <div className="relative mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
-        <motion.h1 {...rise(0)} className="font-display max-w-[52rem] text-[2.5rem] font-medium leading-[1.04] tracking-[-0.03em] sm:text-5xl lg:text-[3.75rem]">
-          O teu portfolio <br className="hidden lg:block" />e o mercado, <span className="text-white/40">num só lugar.</span>
-        </motion.h1>
-        <motion.div {...rise(0.12)} className="max-w-sm md:pb-1.5">
-          <p className="text-[15px] leading-relaxed text-white/55">Junta as tuas exchanges num só portfolio e lê o mercado com o risco de cada moeda e mais de 300 métricas, atualizadas todos os dias.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <PrimaryButton cta={cta} />
-            <span className="text-xs text-white/40">Grátis · Só leitura</span>
-          </div>
+    <section className="relative overflow-hidden px-5 pb-14 pt-24 text-center sm:px-6 md:pb-16 md:pt-28">
+      <Beams />
+      <motion.div {...rise(0)} className="relative mx-auto w-44 sm:w-56 md:w-64">
+        <div className="pointer-events-none absolute inset-[18%] rounded-full bg-white/[0.14] blur-[70px]" aria-hidden />
+        <motion.div animate={{ y: [0, -10, 0], rotate: [0, 1.5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}>
+          <Image {...ART.coin} alt="" priority unoptimized className="relative h-auto w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.9)]" />
         </motion.div>
-      </div>
+      </motion.div>
+      <motion.h1 {...rise(0.1)} className="font-display relative mx-auto mt-6 max-w-4xl bg-gradient-to-b from-white to-white/55 bg-clip-text text-[2.5rem] font-medium leading-[1.04] tracking-[-0.03em] text-transparent sm:text-5xl lg:text-[4rem]">
+        O teu portfolio e o mercado, num só lugar.
+      </motion.h1>
+      <motion.p {...rise(0.18)} className="relative mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/55">
+        Junta as tuas exchanges num só portfolio e lê o mercado com o risco de cada moeda e mais de 300 métricas, atualizadas todos os dias.
+      </motion.p>
+      <motion.div {...rise(0.26)} className="relative mt-8 flex flex-col items-center gap-3">
+        <PrimaryButton cta={cta} size="lg" />
+        <span className="text-xs text-white/40">Grátis · Só leitura</span>
+      </motion.div>
     </section>
+  );
+}
+
+/** Soft light falling from above the hero, like a stage light on the coin. */
+function Beams() {
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      <div className="absolute left-1/2 top-[-12rem] h-[44rem] w-[64rem] max-w-[160vw] -translate-x-1/2 bg-[conic-gradient(from_180deg_at_50%_0%,transparent_150deg,rgba(255,255,255,0.10)_170deg,rgba(255,255,255,0.16)_180deg,rgba(255,255,255,0.10)_190deg,transparent_210deg)] blur-2xl" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,transparent_40%,#000_75%)]" />
+      <div className="absolute inset-0 opacity-[0.25] [background-image:linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_50%_30%,black,transparent_70%)]" />
+    </div>
   );
 }
 
@@ -180,10 +206,10 @@ function Showcase() {
             </span>
             <ShowcaseTabs active={active} onSelect={(i) => { setActive(i); setPaused(true); }} />
           </div>
-          <div className="relative aspect-[2880/1592] overflow-hidden rounded-xl border border-white/[0.06] bg-[#0a0a0a]" role="tabpanel" id="showcase-panel" aria-label={shot.label}>
+          <div className="relative aspect-[1280/760] overflow-hidden rounded-xl border border-white/[0.06] bg-[#0a0a0a]" role="tabpanel" id="showcase-panel" aria-label={shot.label}>
             <AnimatePresence initial={false} mode="popLayout">
               <motion.div key={shot.id} className="absolute inset-0" initial={{ opacity: 0, scale: 1.01 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-                <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-top" priority={active === 0} />
+                <Image src={shot.src} alt={shot.alt} fill unoptimized className="object-cover object-top" priority={active === 0} />
               </motion.div>
             </AnimatePresence>
           </div>
@@ -211,27 +237,33 @@ function ShowcaseTabs({ active, onSelect }: { active: number; onSelect: (i: numb
 function Pillars() {
   return (
     <section className="px-5 py-24 sm:px-6 md:py-32">
-      <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
-        <Reveal className="md:sticky md:top-28 md:self-start">
-          <Eyebrow>Porquê o Converge</Eyebrow>
-          <Heading className="text-3xl leading-[1.08] md:text-[2.75rem]">Menos separadores. <span className="text-white/40">Mais clareza.</span></Heading>
-          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/50">Deixa de saltar entre exchanges, folhas de cálculo e sites de gráficos.</p>
-        </Reveal>
-        <ol className="border-t border-white/10">
-          {PILLARS.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.06}>
-              <li className="group grid grid-cols-[3rem_minmax(0,1fr)] gap-4 border-b border-white/10 py-7 sm:grid-cols-[4.5rem_minmax(0,1fr)] md:py-9">
-                <span className="font-display text-sm tabular-nums text-white/30 transition-colors group-hover:text-white sm:text-base">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="text-lg font-medium tracking-tight md:text-xl">{p.title}</h3>
-                  <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-white/50">{p.text}</p>
-                </div>
-              </li>
-            </Reveal>
-          ))}
-        </ol>
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <Eyebrow>Porquê o Converge</Eyebrow>
+        <Heading className="text-3xl leading-[1.08] md:text-5xl">Menos separadores. <span className="text-white/40">Mais clareza.</span></Heading>
+        <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-white/50">Deixa de saltar entre exchanges, folhas de cálculo e sites de gráficos.</p>
+      </Reveal>
+      <div className="mx-auto mt-14 grid max-w-6xl gap-4 md:mt-16 md:grid-cols-5">
+        {PILLARS.map((p, i) => (
+          <Reveal key={p.title} delay={(i % 2) * 0.08} className={p.wide ? 'md:col-span-3' : 'md:col-span-2'}>
+            <PillarCard pillar={p} />
+          </Reveal>
+        ))}
       </div>
     </section>
+  );
+}
+
+function PillarCard({ pillar }: { pillar: (typeof PILLARS)[number] }) {
+  return (
+    <article className="group relative h-[22rem] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent p-7 md:h-[24rem] md:p-8">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute -bottom-24 -right-16 size-80 rounded-full bg-white/[0.08] blur-[70px]" aria-hidden />
+      <Image {...pillar.art} alt="" unoptimized className={`pointer-events-none absolute h-auto transition-transform duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-[1.03] ${pillar.imgClass}`} />
+      <div className="relative max-w-[15rem]">
+        <h3 className="font-display text-2xl font-medium leading-tight tracking-tight md:text-[1.75rem]">{pillar.title}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-white/55">{pillar.text}</p>
+      </div>
+    </article>
   );
 }
 
@@ -285,12 +317,8 @@ function Orb() {
           <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
         </motion.div>
       ))}
-      <motion.div
-        className="relative flex size-24 items-center justify-center rounded-3xl border border-white/20 bg-gradient-to-b from-white to-white/80 shadow-[0_0_80px_-10px_rgba(255,255,255,0.6)] sm:size-28"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <ConvergeLogo size={64} forceBlack />
+      <motion.div className="relative w-[38%]" animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+        <Image {...ART.coin} alt="" unoptimized className="h-auto w-full" />
       </motion.div>
     </div>
   );
@@ -352,6 +380,8 @@ function FinalCta({ cta }: { cta: Cta }) {
   return (
     <section className="relative overflow-hidden px-5 py-28 sm:px-6 md:py-40">
       <div className="pointer-events-none absolute bottom-[-20rem] left-1/2 h-[32rem] w-[56rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-white/[0.08] blur-[120px]" aria-hidden />
+      <FloatingArt art={ART.coins} className="left-[max(1rem,calc(50%-38rem))] top-16 w-44 -rotate-12" delay={0} />
+      <FloatingArt art={ART.coin} className="right-[max(1rem,calc(50%-38rem))] bottom-14 w-36 rotate-12" delay={1.5} />
       <Reveal className="relative mx-auto max-w-3xl text-center">
         <Heading className="text-3xl leading-[1.05] sm:text-4xl md:text-6xl">Começa hoje. <span className="text-white/40">Demora dois minutos.</span></Heading>
         <p className="mx-auto mt-6 max-w-md text-[15px] leading-relaxed text-white/50">Cria a conta, liga uma exchange com uma chave só de leitura e o teu portfolio aparece.</p>
@@ -360,6 +390,15 @@ function FinalCta({ cta }: { cta: Cta }) {
         </div>
       </Reveal>
     </section>
+  );
+}
+
+/** A 3D piece drifting at the side of a section (hidden on small screens, where it would crowd the text). */
+function FloatingArt({ art, className, delay }: { art: Art; className: string; delay: number }) {
+  return (
+    <motion.div className={`pointer-events-none absolute hidden opacity-70 lg:block ${className}`} animate={{ y: [0, -12, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay }} aria-hidden>
+      <Image {...art} alt="" unoptimized className="h-auto w-full" />
+    </motion.div>
   );
 }
 

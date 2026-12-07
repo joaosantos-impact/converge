@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatValue, type HeatmapChart as Heatmap } from '@/lib/metrics';
 import { useChartTheme } from './chart-theme';
+import { stagger } from '@/lib/chart-motion';
 
 /** Returns table: blue for gains, red for losses, pale gray at zero; values printed in each cell. */
 export function HeatmapChart({ chart }: { chart: Heatmap }) {
@@ -41,12 +42,13 @@ export function HeatmapChart({ chart }: { chart: Heatmap }) {
                     onMouseEnter={() => setHover({ r: ri, c: ci })}
                     onMouseLeave={() => setHover(null)}
                     title={ok ? `${c} ${r}: ${formatValue(v, chart.format)}` : undefined}
-                    className="h-7 min-w-[46px] rounded-[3px] px-1 text-center"
+                    className="chart-fade h-7 min-w-[46px] rounded-[3px] px-1 text-center"
                     style={{
                       background: ok ? fill(v) : 'transparent',
                       color: ok ? textOn(v) : undefined,
                       outline: hover && hover.r === ri && hover.c === ci ? `2px solid ${th.slots.ink}` : undefined,
                       outlineOffset: -1,
+                      animationDelay: stagger(ri + ci, chart.rows.length + chart.cols.length - 1, 500),
                     }}
                   >
                     {ok ? formatValue(v, chart.format, true) : ''}

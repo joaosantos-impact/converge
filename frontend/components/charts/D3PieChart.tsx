@@ -2,6 +2,7 @@
 
 import { MONEY_LOCALE } from '@/lib/format';
 import { useEffect, useRef } from 'react';
+import { CHART_ENTRANCE_MS, useEntrance } from '@/lib/chart-motion';
 import * as d3 from 'd3';
 import { createD3Tooltip } from '@/lib/d3-tooltip';
 
@@ -33,9 +34,12 @@ export function D3PieChart({
 }: D3PieChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const entrance = useEntrance();
 
   useEffect(() => {
     if (!containerRef.current || !svgRef.current || !data.length) return;
+    // "Fresh" also covers the second run React makes of every effect in development.
+    const fresh = entrance() < 0.1;
 
     d3.select(svgRef.current).selectAll('*').remove();
 
@@ -69,7 +73,7 @@ export function D3PieChart({
 
     const tooltip = createD3Tooltip(containerRef.current);
 
-    g.selectAll('path')
+    const slices = g.selectAll('path')
       .data(arcs)
       .join('path')
       .attr('d', arc)
@@ -87,7 +91,18 @@ export function D3PieChart({
         tooltip.hide();
       });
 
-  }, [data, width, height, innerRadius, formatValue]);
+    // On opening, the slices sweep round from twelve o'clock.
+    if (fresh) {
+      slices
+        .transition()
+        .duration(CHART_ENTRANCE_MS)
+        .ease(d3.easeCubicOut)
+        .attrTween('d', (d) => {
+          const i = d3.interpolate({ ...d, startAngle: 0, endAngle: 0 }, d);
+          return (t) => arc(i(t)) ?? '';
+        });
+    }
+  }, [data, width, height, innerRadius, formatValue, entrance]);
 
   if (!data.length) return null;
 

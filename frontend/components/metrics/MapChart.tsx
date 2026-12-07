@@ -107,6 +107,9 @@ export function MapChart({ chart }: { chart: MapSpec }) {
     return d3.geoPath(projection);
   }, [shapes, chart.map, chart.areas, height, region]);
 
+  // On opening, the areas appear in a sweep from west to east.
+  const delays = useMemo(() => new Map((path ? shapes ?? [] : []).map((s) => [shapeId(s), `${Math.round((Math.max(0, path!.centroid(s)[0] || 0) / WIDTH) * 600)}ms`])), [path, shapes]);
+
   const fillFor = (id: string) => {
     const v = byId.get(id)?.value;
     return isNum(v) ? th.riskFill(position(v)) : th.grid;
@@ -140,6 +143,8 @@ export function MapChart({ chart }: { chart: MapSpec }) {
               return (
                 <path
                   key={id}
+                  className="chart-pop"
+                  style={{ animationDelay: delays.get(id), transition: 'fill 300ms ease-out' }}
                   d={path(s) ?? undefined}
                   fill={fillFor(id)}
                   opacity={inRegion(id) ? 1 : 0.25}

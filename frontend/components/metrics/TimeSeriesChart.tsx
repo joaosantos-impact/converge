@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { formatDay, formatTicks, formatValue, type Line, type TimeChart } from '@/lib/metrics';
 import { useChartTheme, type ChartTheme } from './chart-theme';
+import { CHART_ENTRANCE_MS, restOfEase, useEntrance } from '@/lib/chart-motion';
 
 const RANGES = [
   { id: '1m', label: '1M', days: 30 },
@@ -104,6 +105,7 @@ export function TimeSeriesChart({ chart, height: fixedHeight = 440 }: { chart: T
   const height = fill ? Math.max(MIN_FILL_HEIGHT, fillHeight) : fixedHeight;
   const [range, setRange] = useState<RangeId>('all');
   const [hover, setHover] = useState<Hover | null>(null);
+  const entrance = useEntrance();
   const allSeries = useMemo(() => chart.panes.flatMap((p, pi) => p.series.map((s) => ({ key: `${pi}:${s.label}`, s, pane: pi }))), [chart]);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set(allSeries.filter((x) => x.s.hidden).map((x) => x.key)));
 
@@ -161,10 +163,12 @@ export function TimeSeriesChart({ chart, height: fixedHeight = 440 }: { chart: T
     const { x, x0, panes } = geometry;
     const defs = svg.append('defs');
     const clipId = `clip-${Math.random().toString(36).slice(2)}`;
+    const t0 = entrance();
 
     for (const { p, pi, y, yR, top, h, log } of panes) {
       const g = svg.append('g');
-      defs.append('clipPath').attr('id', `${clipId}-${pi}`).append('rect').attr('x', M.left).attr('y', top).attr('width', width - M.left - M.right).attr('height', h);
+      const clip = defs.append('clipPath').attr('id', `${clipId}-${pi}`).append('rect').attr('x', M.left).attr('y', top).attr('width', width - M.left - M.right).attr('height', h);
+      revealLeftToRight(clip, width - M.left - M.right, t0);
 
       // grid + y axis labels
       const ticks = yTicks(y as d3.ScaleContinuousNumeric<number, number>, log);
@@ -426,7 +430,7 @@ export function TimeSeriesChart({ chart, height: fixedHeight = 440 }: { chart: T
         dots.selectAll('*').remove();
         setHover(null);
       });
-  }, [geometry, th, width, hidden, allSeries, isDate, chart.regions, M]);
+  }, [geometry, th, width, hidden, allSeries, isDate, chart.regions, M, entrance]);
 
   const legend = allSeries.length >= 2;
   const legendItems = useMemo(() => buildLegendItems(chart), [chart]);
@@ -492,6 +496,17 @@ export function TimeSeriesChart({ chart, height: fixedHeight = 440 }: { chart: T
       {chart.xLabel && <p className="mt-1 text-center text-[11px] text-muted-foreground">{chart.xLabel}</p>}
     </div>
   );
+}
+
+/** On opening, the series draw themselves from left to right (the clip that bounds them widens). */
+function revealLeftToRight(clip: d3.Selection<SVGRectElement, unknown, null, undefined>, full: number, t0: number) {
+  if (t0 >= 1) return;
+  clip
+    .attr('width', full * d3.easeCubicOut(t0))
+    .transition()
+    .duration((1 - t0) * CHART_ENTRANCE_MS)
+    .ease(restOfEase(t0))
+    .attr('width', full);
 }
 
 type LegendItem = { key: string; s: Line; keys: string[]; label: string };

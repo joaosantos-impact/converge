@@ -16,6 +16,8 @@ import { asOf, last, lowerBound, mean, TS, zip } from './math/time-series';
 
 export type RecessionCategory = 'employment' | 'income' | 'production' | 'rates';
 type Change = 'pct' | 'diff' | 'level';
+/** Unit of an indicator's own level, where the level means something to a reader (a rate, hours). */
+export type ReadingUnit = '%' | 'p.p.' | 'h';
 
 export interface Indicator {
   id: string;
@@ -24,22 +26,23 @@ export interface Indicator {
   change: Change;
   /** Points between the value and the one it is compared with (3 months, or 1 quarter). */
   lag: number;
+  unit?: ReadingUnit;
 }
 
-const I = (id: string, title: string, category: RecessionCategory, change: Change, lag = 3): Indicator => ({ id, title, category, change, lag });
+const I = (id: string, title: string, category: RecessionCategory, change: Change, lag = 3, unit?: ReadingUnit): Indicator => ({ id, title, category, change, lag, unit });
 
 export const RECESSION_INDICATORS: Indicator[] = [
   I('PAYEMS', 'Emprego não agrícola (var. 3 meses)', 'employment', 'pct'),
-  I('UNRATE', 'Taxa de desemprego (var. 3 meses)', 'employment', 'diff'),
+  I('UNRATE', 'Taxa de desemprego (var. 3 meses)', 'employment', 'diff', 3, '%'),
   I('ICSA', 'Pedidos iniciais de subsídio (var. 3 meses)', 'employment', 'pct'),
   I('CCSA', 'Pedidos continuados de subsídio (var. 3 meses)', 'employment', 'pct'),
-  I('AWHMAN', 'Horas semanais na indústria (var. 3 meses)', 'employment', 'diff'),
+  I('AWHMAN', 'Horas semanais na indústria (var. 3 meses)', 'employment', 'diff', 3, 'h'),
   I('GDPC1', 'PIB real (var. trimestral)', 'income', 'pct', 1),
   I('W875RX1', 'Rendimento real sem transferências (var. 3 meses)', 'income', 'pct'),
   I('INDPRO', 'Produção industrial (var. 3 meses)', 'production', 'pct'),
   I('CMRMTSPL', 'Vendas reais da indústria e comércio (var. 3 meses)', 'production', 'pct'),
-  I('T10Y3M', 'Spread 10 anos − 3 meses', 'rates', 'level', 0),
-  I('T10Y2Y', 'Spread 10 anos − 2 anos', 'rates', 'level', 0),
+  I('T10Y3M', 'Spread 10 anos − 3 meses', 'rates', 'level', 0, 'p.p.'),
+  I('T10Y2Y', 'Spread 10 anos − 2 anos', 'rates', 'level', 0, 'p.p.'),
 ];
 
 /** One-sentence explanation of each indicator, shown in its tooltip. */
@@ -77,17 +80,31 @@ const FIT_FROM = dayOf(1947);
 /** A quarterly value still counts for this long when averaging a month. */
 const STALE_DAYS = 130;
 
+/**
+ * What an indicator reads today, next to its risk: its level where that means something
+ * (the unemployment rate in %, a spread in p.p.) and the change the risk is measured on.
+ */
+export interface Reading {
+  level: number | null;
+  levelUnit: ReadingUnit | null;
+  change: number | null;
+  changeUnit: ReadingUnit | null;
+  /** The window of the change, in words ("em 3 meses"). */
+  period: string | null;
+}
+
 export interface RecessionDashboard {
   asOf: number | null;
   summary: number | null;
   categories: { id: RecessionCategory; label: string; weight: number; value: number | null }[];
-  indicators: { id: string; title: string; about: string; category: RecessionCategory; value: number | null; asOf: number | null }[];
+  indicators: { id: string; title: string; about: string; category: RecessionCategory; value: number | null; asOf: number | null; reading: Reading }[];
   credit: { id: string; title: string; about: string; value: number | null; asOf: number | null }[];
   chart: TimeChart;
 }
 
 export interface RecessionRisks {
-  risks: { ind: Indicator; risk: TS }[];
+  /** Per indicator: its monthly level, the change the risk is fitted on, and the risk. */
+  risks: { ind: Indicator; level: TS; change: TS; risk: TS }[];
   byCategory: Map<RecessionCategory, TS>;
   summary: TS;
 }
@@ -95,7 +112,13 @@ export interface RecessionRisks {
 /** Every indicator's recession risk, the category averages and the weighted summary, monthly. */
 export async function recessionRisks(ctx: MetricContext): Promise<RecessionRisks> {
   const usrec = await ctx.series('fred.USREC');
-  const risks = await Promise.all(RECESSION_INDICATORS.map(async (ind) => ({ ind, risk: indicatorRisk(transform(await monthly(ctx, ind.id), ind), usrec) })));
+  const risks = await Promise.all(
+    RECESSION_INDICATORS.map(async (ind) => {
+      const level = await monthly(ctx, ind.id);
+      const change = transform(level, ind);
+      return { ind, level, change, risk: indicatorRisk(change, usrec) };
+    }),
+  );
   const months = monthsUntil(Math.max(...risks.map((r) => last(r.risk)?.t ?? -Infinity)));
   const byCategory = new Map(RECESSION_CATEGORIES.map((c) => [c.id, categoryRisk(risks.filter((r) => r.ind.category === c.id).map((r) => r.risk), months)]));
   return { risks, byCategory, summary: weightedSummary(byCategory, months) };
@@ -107,7 +130,15 @@ export async function recessionDashboard(ctx: MetricContext): Promise<RecessionD
     asOf: last(summary)?.t ?? null,
     summary: last(summary)?.v ?? null,
     categories: RECESSION_CATEGORIES.map((c) => ({ ...c, value: last(byCategory.get(c.id)!)?.v ?? null })),
-    indicators: risks.map(({ ind, risk }) => ({ id: ind.id, title: ind.title, about: ABOUT[ind.id] ?? '', category: ind.category, value: last(risk)?.v ?? null, asOf: last(risk)?.t ?? null })),
+    indicators: risks.map(({ ind, level, change, risk }) => ({
+      id: ind.id,
+      title: ind.title,
+      about: ABOUT[ind.id] ?? '',
+      category: ind.category,
+      value: last(risk)?.v ?? null,
+      asOf: last(risk)?.t ?? null,
+      reading: readingOf(ind, level, change),
+    })),
     credit: await creditSpreads(ctx),
     chart: await recessionChart(ctx, summary, byCategory),
   };
@@ -129,6 +160,20 @@ export async function baaSpread(ctx: MetricContext): Promise<TS> {
 export async function creditSpreadRisk(ctx: MetricContext): Promise<{ spread: TS; risk: TS }> {
   const spread = await baaSpread(ctx);
   return { spread, risk: indicatorRisk(spread, await ctx.series('fred.USREC')) };
+}
+
+/** The level (when it has a unit a reader knows) and the latest change, in the change's own unit. */
+export function readingOf(ind: Indicator, level: TS, change: TS): Reading {
+  const lastFinite = (s: TS) => [...s.v].reverse().find((v) => Number.isFinite(v)) ?? null;
+  if (ind.change === 'level') return { level: lastFinite(level), levelUnit: ind.unit ?? null, change: null, changeUnit: null, period: null };
+  const changeUnit: ReadingUnit | null = ind.change === 'pct' ? '%' : ind.unit === '%' ? 'p.p.' : (ind.unit ?? null);
+  return {
+    level: ind.unit ? lastFinite(level) : null,
+    levelUnit: ind.unit ?? null,
+    change: lastFinite(change),
+    changeUnit,
+    period: ind.lag === 1 ? 'no último trimestre' : `em ${ind.lag} meses`,
+  };
 }
 
 async function monthly(ctx: MetricContext, id: string): Promise<TS> {

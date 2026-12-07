@@ -6,7 +6,7 @@ import { ChartCard, SidePanel } from '@/components/layout/page';
 import { PageInfo } from '@/components/layout/page-info';
 import { InfoNote, InfoTip } from '@/components/ui/info-tip';
 import { RiskGroupHeader, RiskInline, RiskMeter } from '@/components/metrics/RiskMeter';
-import { formatDay, formatValue, useRecessionRisk, type RecessionDashboard } from '@/lib/metrics';
+import { formatDay, formatReading, formatValue, useRecessionRisk, type Reading, type RecessionDashboard } from '@/lib/metrics';
 
 export default function RecessionPage() {
   const { data, isLoading, error } = useRecessionRisk();
@@ -128,15 +128,31 @@ function IndicatorGroup({ data, category }: { data: RecessionDashboard; category
             <li key={i.id} className="space-y-1.5 px-3 py-2.5">
               <div className="flex items-center justify-between gap-3">
                 <IndicatorName title={i.title} about={i.about} />
-                <span className="text-sm font-medium tabular-nums">{formatValue(i.value, 'risk')}</span>
+                <span className="text-sm font-medium tabular-nums">{i.reading ? headline(i.reading) : formatValue(i.value, 'risk')}</span>
               </div>
-              <RiskMeter value={i.value} />
-              {i.asOf && <div className="text-[11px] text-muted-foreground">Dados até {formatDay(i.asOf, { month: 'short', year: 'numeric' })}</div>}
+              <div className="flex items-center gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <RiskMeter value={i.value} />
+                </div>
+                {i.reading && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">risco {formatValue(i.value, 'risk')}</span>}
+              </div>
+              <div className="text-[11px] text-muted-foreground first-letter:uppercase">{[i.reading && detail(i.reading), i.asOf && `dados até ${formatDay(i.asOf, { month: 'short', year: 'numeric' })}`].filter(Boolean).join(' · ')}</div>
             </li>
           ))}
       </ul>
     </section>
   );
+}
+
+/** The number a reader expects first: the rate itself where there is one, else the change. */
+function headline(r: Reading): string {
+  return r.level !== null ? formatReading(r.level, r.levelUnit) : formatReading(r.change, r.changeUnit, true);
+}
+
+/** The change the risk is measured on, when the headline did not already show it ("+0,2 p.p. em 3 meses"). */
+function detail(r: Reading): string | null {
+  if (r.change === null) return null;
+  return r.level !== null ? `${formatReading(r.change, r.changeUnit, true)} ${r.period ?? ''}`.trim() : `variação ${r.period ?? ''}`.trim();
 }
 
 function CreditSpreads({ credit }: { credit: RecessionDashboard['credit'] }) {
