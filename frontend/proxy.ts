@@ -34,18 +34,9 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Protect admin routes
-  if (pathname.startsWith('/admin')) {
-    if (!hasSessionCookie(request)) {
-      return NextResponse.redirect(new URL('/sign-in', request.url));
-    }
-    // Note: admin email check happens server-side in the admin page/API routes
-    // because we can't decode the session token in Edge runtime
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/admin/:path*'],
+  matcher: ['/dashboard/:path*'],
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { BlurImage } from "@/components/ui/blur-image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -30,53 +30,29 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useSession, signOut } from "@/lib/auth-client";
-import {
-  Wallet,
-  Link2,
-  Newspaper,
-  Receipt,
-  BarChart3,
-  History,
-  Trophy,
-  Settings,
-  Calculator,
-  LogOut,
-  GitCompare,
-  PenLine,
-  CandlestickChart,
-} from "lucide-react";
+import { initialsOf, useHydrated } from "@/lib/use-hydrated";
+import { Settings, LogOut } from "lucide-react";
+import { Kbd } from "@/components/ui/kbd";
+import { MAIN_NAV, MARKET_NAV, type NavItem } from "@/lib/navigation";
+import { usePrefetchOnIntent } from "@/lib/prefetch";
 
-const mainNav = [
-  { title: "Portfolio", href: "/dashboard/portfolio", icon: Wallet },
-  { title: "Integrações", href: "/dashboard/integrations", icon: Link2 },
-  { title: "Spot", href: "/dashboard/history", icon: History },
-  { title: "Futuros", href: "/dashboard/futures", icon: CandlestickChart },
-  { title: "Estatísticas", href: "/dashboard/analytics", icon: BarChart3 },
-  { title: "Impostos", href: "/dashboard/taxes", icon: Receipt },
-];
-
-const toolsNav = [
-  { title: "DCA Calculator", href: "/dashboard/dca", icon: Calculator },
-  { title: "Comparador", href: "/dashboard/compare", icon: GitCompare },
-  { title: "Journal", href: "/dashboard/journal", icon: PenLine },
-];
-
-const communityNav = [
-  { title: "Feed", href: "/dashboard/feed", icon: Newspaper },
-  { title: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
-];
+const mainNav = MAIN_NAV;
+const marketNav = MARKET_NAV;
 
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = useSession();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { data: liveSession } = useSession();
+  // The server has no session: render the user only after hydration, or React reports a mismatch.
+  const session = useHydrated() ? liveSession : null;
+  const { isMobile, setOpenMobile, closeMobileForNavigation } = useSidebar();
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const intent = usePrefetchOnIntent();
 
   const userName = session?.user?.name || session?.user?.email?.split('@')[0] || 'Conta';
 
   const closeSidebarIfMobile = () => {
-    if (isMobile) setOpenMobile(false);
+    if (isMobile) closeMobileForNavigation();
   };
 
   const handleLogout = async () => {
@@ -85,7 +61,7 @@ export function AppSidebar() {
     router.push('/');
   };
 
-  const renderNavItems = (items: typeof mainNav) => (
+  const renderNavItems = (items: NavItem[]) => (
     <SidebarMenu className="gap-0.5">
       {items.map((item) => {
         const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
@@ -95,11 +71,17 @@ export function AppSidebar() {
             <SidebarMenuButton 
               asChild 
               isActive={isActive}
-              className="h-8 px-2.5 transition-colors hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium"
+              className="group/nav h-9 px-2.5 transition-colors hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium md:h-8"
             >
-              <Link href={item.href} onClick={closeSidebarIfMobile} aria-current={isActive ? 'page' : undefined}>
+              {/* On mobile the drawer owns a history entry: replace it, so Back returns
+                  to the page the drawer was opened on. */}
+              <Link href={item.href} replace={isMobile} onClick={closeSidebarIfMobile} {...intent(item.href)} aria-current={isActive ? 'page' : undefined} aria-keyshortcuts={`G ${item.key.toUpperCase()}`}>
                 <item.icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="text-xs">{item.title}</span>
+                <span className="flex-1 text-xs">{item.title}</span>
+                <span className="hidden gap-0.5 opacity-0 transition-opacity group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100 md:flex" aria-hidden="true">
+                  <Kbd className="h-4 min-w-4 text-[9px]">G</Kbd>
+                  <Kbd className="h-4 min-w-4 text-[9px]">{item.key.toUpperCase()}</Kbd>
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -112,8 +94,8 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="border-r-0">
-      <SidebarHeader className="pt-4 pl-4 pr-2.5">
-        <Link href="/dashboard/portfolio" onClick={closeSidebarIfMobile} className="flex items-center gap-2.5 min-h-8 pl-2.5">
+      <SidebarHeader className="pt-[max(1rem,env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-2.5">
+        <Link href="/dashboard/portfolio" replace={isMobile} onClick={closeSidebarIfMobile} className="flex items-center gap-2.5 min-h-8 pl-2.5">
           <ConvergeLogo size={44} className="shrink-0" />
           <span className="text-2xl font-semibold text-black dark:text-white font-brand">Converge</span>
         </Link>
@@ -129,29 +111,21 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-2">
+        <SidebarGroup>
           <SidebarGroupLabel className="text-[9px] text-muted-foreground uppercase tracking-widest px-2 mb-0.5">
-            Ferramentas
+            Mercado
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            {renderNavItems(toolsNav)}
+            {renderNavItems(marketNav)}
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-2">
-          <SidebarGroupLabel className="text-[9px] text-muted-foreground uppercase tracking-widest px-2 mb-0.5">
-            Comunidade
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            {renderNavItems(communityNav)}
-          </SidebarGroupContent>
-        </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-2 space-y-0.5">
+      <SidebarFooter className="space-y-0.5 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))]">
         <button
           onClick={() => {
-            closeSidebarIfMobile();
+            if (isMobile) setOpenMobile(false);
             setLogoutOpen(true);
           }}
           className="flex items-center gap-2 w-full px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50 transition-colors cursor-pointer"
@@ -163,15 +137,15 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
-        <Link href="/dashboard/settings" onClick={closeSidebarIfMobile}>
+        <Link href="/dashboard/settings" replace={isMobile} onClick={closeSidebarIfMobile} {...intent('/dashboard/settings')}>
           <div className={`flex items-center gap-2 px-2 py-1.5 transition-colors cursor-pointer ${
             settingsActive ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent/50'
           }`}>
             <div className="w-7 h-7 bg-muted flex items-center justify-center text-[10px] font-medium shrink-0 rounded-sm overflow-hidden">
               {session?.user?.image ? (
-                <Image src={session.user.image} alt="" width={28} height={28} className="w-full h-full object-cover" unoptimized referrerPolicy="no-referrer" />
+                <BlurImage src={session.user.image} alt="" className="h-full w-full" />
               ) : (
-                userName.slice(0, 2).toUpperCase()
+                initialsOf(userName)
               )}
             </div>
             <div className="flex-1 min-w-0">

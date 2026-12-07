@@ -1,5 +1,6 @@
 'use client';
 
+import { MONEY_LOCALE, priceDigits } from '@/lib/format';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -23,15 +24,9 @@ const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined
 
 // Default fallback so useCurrency never throws (safe during SSR / hot-reload)
 const defaultFormatPrice = (v: number) =>
-  new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 8,
-  }).format(v * 0.92);
+  new Intl.NumberFormat(MONEY_LOCALE, { style: 'currency', currency: 'EUR', ...priceDigits(Math.abs(v * 0.92)) }).format(v * 0.92);
 
-const formatChartValueDefault = (v: number) =>
-  Math.abs(v) < 0.01 && v !== 0 ? v.toExponential(2) : defaultFormatPrice(v);
+const formatChartValueDefault = defaultFormatPrice;
 
 const DEFAULT_CURRENCY_CONTEXT: CurrencyContextType = {
   currency: 'EUR',
@@ -127,43 +122,19 @@ function CurrencyProvider({ children }: { children: React.ReactNode }) {
   }, [currency, rates]);
 
   const formatPrice = useCallback((usdValue: number): string => {
-    const abs = Math.abs(usdValue);
-    const eurAbs = abs * rates.EUR;
-    // Use exponential for tiny values that would show as 0,00 €
-    if (abs > 0 && eurAbs < 0.0001) {
-      const exp = (usdValue * (currency === 'EUR' ? rates.EUR : currency === 'USD' ? 1 : rates.BTC)).toExponential(2);
-      return currency === 'EUR' ? `${exp} €` : currency === 'USD' ? `$${exp}` : `₿${exp}`;
-    }
-    const needExtraDecimals = abs > 0 && abs < 0.01;
-    const decimals = needExtraDecimals ? Math.min(8, Math.max(2, Math.ceil(-Math.log10(abs)))) : 2;
-
-    if (currency === 'USD') {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: 8,
-      }).format(usdValue);
-    } else if (currency === 'EUR') {
-      return new Intl.NumberFormat('de-DE', {
-        style: 'currency',
-        currency: 'EUR',
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: 8,
-      }).format(usdValue * rates.EUR);
-    } else {
+    if (currency === 'BTC') {
       const btcValue = usdValue * rates.BTC;
       return `₿${btcValue.toFixed(btcValue < 0.0001 ? 8 : 4)}`;
     }
+    const value = currency === 'EUR' ? usdValue * rates.EUR : usdValue;
+    const locale = currency === 'USD' ? 'en-US' : MONEY_LOCALE;
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, ...priceDigits(Math.abs(value)) }).format(value);
   }, [currency, rates]);
 
   const formatChartValue = useCallback((usdValue: number): string => {
     const abs = Math.abs(usdValue);
-    if (abs > 0 && abs < 0.01) {
-      return usdValue.toExponential(2);
-    }
-    return formatValue(usdValue);
-  }, [formatValue]);
+    return abs > 0 && abs < 1 ? formatPrice(usdValue) : formatValue(usdValue);
+  }, [formatValue, formatPrice]);
 
   return (
     <CurrencyContext.Provider value={{ currency, setCurrency: handleSetCurrency, formatValue, formatPrice, formatChartValue, rates }}>

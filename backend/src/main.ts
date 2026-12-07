@@ -7,14 +7,21 @@ dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 import 'reflect-metadata';
+import compression from 'compression';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
+import { GlobalExceptionFilter } from './shared/http/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     rawBody: true,
   });
+
+  // Close Kafka consumers, Redis and the DB cleanly on SIGTERM (deploys, Ctrl-C).
+  app.enableShutdownHooks();
+
+  // gzip JSON responses (metric histories are hundreds of KB uncompressed)
+  app.use(compression({ threshold: 1024 }));
 
   // Global exception filter (PT-PT error messages)
   app.useGlobalFilters(new GlobalExceptionFilter());

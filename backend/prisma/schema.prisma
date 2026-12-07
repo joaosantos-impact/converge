@@ -14,31 +14,24 @@ datasource db {
 // ==========================================
 
 model User {
-  id                   String    @id
-  name                 String
-  email                String    @unique
-  emailVerified        Boolean   @default(false)
-  image                String?
-  twoFactorEnabled     Boolean   @default(false)
-  onboardingCompleted  Boolean   @default(false)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  id                  String   @id
+  name                String
+  email               String   @unique
+  emailVerified       Boolean  @default(false)
+  image               String?
+  twoFactorEnabled    Boolean  @default(false)
+  onboardingCompleted Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  sessions      Session[]
-  accounts      Account[]
-  twoFactor     TwoFactor[]
-  
+  sessions  Session[]
+  accounts  Account[]
+  twoFactor TwoFactor[]
+
   // App-specific relations
-  exchangeAccounts  ExchangeAccount[]
-  posts             Post[]
-  postLikes         PostLike[]
-  postComments      PostComment[]
-  followers         Follow[]  @relation("UserFollowing")
-  following         Follow[]  @relation("UserFollowers")
+  exchangeAccounts   ExchangeAccount[]
   portfolioSnapshots PortfolioSnapshot[]
-  syncLogs          SyncLog[]
-  blogPosts         BlogPost[]
-  profile           UserProfile?
+  syncLogs           SyncLog[]
 }
 
 model Session {
@@ -90,11 +83,11 @@ model Verification {
 
 // Two-factor authentication data (Better Auth plugin)
 model TwoFactor {
-  id          String   @id @default(cuid())
+  id          String @id @default(cuid())
   secret      String
   backupCodes String
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String @unique
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("twoFactor")
 }
@@ -105,23 +98,22 @@ model TwoFactor {
 
 // Exchange account configuration
 model ExchangeAccount {
-  id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name          String
-  exchange      String
-  apiKey        String
-  apiSecret     String
-  apiPassphrase String?
-  isActive      Boolean  @default(true)
-  lastSyncAt    DateTime?
-  lastSyncTradeCount Int @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  exchange           String
+  apiKey             String
+  apiSecret          String
+  apiPassphrase      String?
+  isActive           Boolean   @default(true)
+  lastSyncAt         DateTime?
+  lastSyncTradeCount Int       @default(0)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  balances    Balance[]
-  trades      Trade[]
-  alerts      PriceAlert[]
+  balances Balance[]
+  trades   Trade[]
 
   @@index([userId])
   @@index([userId, isActive])
@@ -134,13 +126,13 @@ model Balance {
   exchangeAccountId String
   exchangeAccount   ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
 
-  asset             String
-  free              Float
-  locked            Float
-  total             Float
-  usdValue          Float
+  asset    String
+  free     Float
+  locked   Float
+  total    Float
+  usdValue Float
 
-  updatedAt         DateTime        @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([exchangeAccountId, asset])
   @@index([exchangeAccountId])
@@ -152,19 +144,19 @@ model Trade {
   exchangeAccountId String
   exchangeAccount   ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
 
-  exchangeTradeId   String
-  marketType        String          @default("spot") // "spot" | "future" (incl. perpetual)
-  symbol            String
-  side              String
-  type              String
-  price             Float
-  amount            Float
-  cost              Float
-  fee               Float
-  feeCurrency       String
+  exchangeTradeId String
+  marketType      String @default("spot") // "spot" | "future" (incl. perpetual)
+  symbol          String
+  side            String
+  type            String
+  price           Float
+  amount          Float
+  cost            Float
+  fee             Float
+  feeCurrency     String
 
-  timestamp         DateTime
-  createdAt         DateTime        @default(now())
+  timestamp DateTime
+  createdAt DateTime @default(now())
 
   @@unique([exchangeAccountId, exchangeTradeId, marketType])
   @@index([exchangeAccountId, symbol])
@@ -176,48 +168,26 @@ model Trade {
 
 // Delisted symbols (market no longer exists on exchange)
 model DelistedSymbol {
-  id        String   @id @default(cuid())
-  exchange  String
-  symbol    String
-  marketType String  @default("spot") // "spot" | "future"
+  id         String   @id @default(cuid())
+  exchange   String
+  symbol     String
+  marketType String   @default("spot") // "spot" | "future"
   detectedAt DateTime @default(now())
 
   @@unique([exchange, symbol, marketType])
   @@index([exchange])
 }
 
-// Price alerts
-model PriceAlert {
-  id                String          @id @default(cuid())
-  exchangeAccountId String
-  exchangeAccount   ExchangeAccount @relation(fields: [exchangeAccountId], references: [id], onDelete: Cascade)
-
-  symbol            String
-  condition         String
-  targetPrice       Float
-
-  isActive          Boolean         @default(true)
-  isTriggered       Boolean         @default(false)
-  triggeredAt       DateTime?
-
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-
-  @@index([exchangeAccountId])
-  @@index([symbol])
-  @@index([isActive, isTriggered])
-}
-
 // Portfolio snapshots (daily aggregation)
 model PortfolioSnapshot {
-  id              String   @id @default(cuid())
+  id              String @id @default(cuid())
   userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   totalUsdValue   Float
   totalPnl        Float
   totalPnlPercent Float
 
-  timestamp       DateTime @default(now())
+  timestamp DateTime @default(now())
 
   @@index([userId])
   @@index([userId, timestamp])
@@ -229,176 +199,68 @@ model PortfolioSnapshot {
 // ==========================================
 
 model SyncLog {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  startedAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt  DateTime  @default(now())
   finishedAt DateTime?
-  status    String   @default("running")
-  synced    Int      @default(0)
-  failed    Int      @default(0)
+  status     String    @default("running")
+  synced     Int       @default(0)
+  failed     Int       @default(0)
 
   @@index([userId, startedAt])
   @@index([status])
 }
 
 // ==========================================
-// Feed/Social Models
+// Market data (revamp phase 2)
+// Raw time series from public sources. Points are stored as one row per
+// series per calendar year (parallel arrays), because charts always read
+// whole series and one row per point would be ~50x more rows on Neon.
 // ==========================================
 
-model Post {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  content   String
-  
-  showPrice       Boolean @default(true)
-  showAmount      Boolean @default(true)
-  showExchange    Boolean @default(true)
-  showPnl         Boolean @default(false)
-  
-  isPublic  Boolean  @default(true)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  trades    PostTrade[]
-  likes     PostLike[]
-  comments  PostComment[]
+model Series {
+  id           String        @id // e.g. "cm.btc.PriceUSD", "fred.WALCL", "yahoo.gspc.close"
+  source       String // connector id: coinmetrics, fred, yahoo, ...
+  jobKey       String // ingest job that produces it (drives incremental fetches)
+  title        String
+  unit         String?
+  frequency    String // daily | weekly | monthly | quarterly
+  firstDay     Int? // days since 1970-01-01 (UTC)
+  lastDay      Int?
+  points       Int           @default(0)
+  lastIngestAt DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  chunks       SeriesChunk[]
 
-  @@index([userId])
-  @@index([createdAt])
-  @@index([isPublic])
+  @@index([source])
+  @@index([jobKey])
 }
 
-model PostTrade {
-  id       String @id @default(cuid())
-  postId   String
-  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
-  tradeId  String
-  
-  symbol      String
-  side        String
-  price       Float
-  amount      Float
-  cost        Float
-  exchange    String
-  timestamp   DateTime
-  
-  @@index([postId])
-  @@index([tradeId])
+model SeriesChunk {
+  seriesId String
+  year     Int
+  days     Int[] // ascending, days since 1970-01-01 (UTC)
+  values   Float[] // same length as days
+  series   Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@id([seriesId, year])
 }
 
-model PostLike {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+model IngestRun {
+  id            String    @id @default(cuid())
+  trigger       String // cron | cli | api
+  status        String    @default("running") // running | ok | partial | failed
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  jobsTotal     Int       @default(0) // jobs requested; the run finishes when ok+failed+skipped reaches it
+  jobsOk        Int       @default(0)
+  jobsFailed    Int       @default(0)
+  jobsSkipped   Int       @default(0)
+  seriesWritten Int       @default(0)
+  pointsWritten Int       @default(0)
+  errors        Json? // { [jobKey]: message }
 
-  @@unique([postId, userId])
-  @@index([postId])
-  @@index([userId])
-}
-
-model PostComment {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([postId])
-  @@index([postId, createdAt])
-  @@index([userId])
-}
-
-// ==========================================
-// Social/Profile Models
-// ==========================================
-
-model Follow {
-  id          String   @id @default(cuid())
-  followerId  String
-  follower    User     @relation("UserFollowers", fields: [followerId], references: [id], onDelete: Cascade)
-  followingId String
-  following   User     @relation("UserFollowing", fields: [followingId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-
-  @@unique([followerId, followingId])
-  @@index([followerId])
-  @@index([followingId])
-}
-
-// ==========================================
-// Blog Models
-// ==========================================
-
-model BlogPost {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  excerpt     String?
-  content     String
-  coverImage  String?
-  published   Boolean  @default(false)
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  tags        String[]
-  views       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([published, createdAt])
-  @@index([slug])
-  @@index([authorId])
-}
-
-// Landing page reviews (managed by admin)
-model Review {
-  id          String   @id @default(cuid())
-  name        String
-  role        String
-  initials    String
-  text        String
-  rating      Int      @default(5)
-  published   Boolean  @default(true)
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([published, order])
-}
-
-// Public user profile settings
-model UserProfile {
-  id           String  @id @default(cuid())
-  userId       String  @unique
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  displayName  String?
-  bio          String?
-  
-  isPublic     Boolean @default(false)
-  showBalance  Boolean @default(false)
-  showPerformance Boolean @default(true)
-  
-  shareToken   String?  @unique
-  
-  totalPnlPercent Float @default(0)
-  monthlyPnlPercent Float @default(0)
-  totalTrades Int @default(0)
-  winRate Float @default(0)
-  
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@index([isPublic])
-  @@index([totalPnlPercent])
-  @@index([monthlyPnlPercent])
+  @@index([startedAt])
 }

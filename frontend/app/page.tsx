@@ -2,18 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useSession } from '@/lib/auth-client';
 import { ConvergeLogo } from '@/components/ConvergeLogo';
-
-interface ReviewData {
-  id: string;
-  name: string;
-  role: string;
-  initials: string;
-  text: string;
-  rating: number;
-}
 
 /* ─────────────────────────  ICONS  ───────────────────────── */
 
@@ -55,27 +45,6 @@ function IconAutomation() {
       <path d="M7.05 16.95l-1.41 1.41" />
       <path d="M5.64 5.64l1.41 1.41" />
       <path d="M16.95 16.95l1.41 1.41" />
-    </svg>
-  );
-}
-
-function IconCode() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="16 18 22 12 16 6" />
-      <polyline points="8 6 2 12 8 18" />
-    </svg>
-  );
-}
-
-function IconTax() {
-  return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-      <path d="M14 2v6h6" />
-      <path d="M16 13H8" />
-      <path d="M16 17H8" />
-      <path d="M10 9H8" />
     </svg>
   );
 }
@@ -180,7 +149,7 @@ function TradingBackground() {
       <div className="absolute top-[25%] right-0 w-[400px] h-[300px] bg-white/[0.02] rounded-full blur-[120px]" />
       {/* Bold chart line — like PRISM — subtle drift animation */}
       <svg
-        className="absolute inset-0 w-full h-full animate-hero-line"
+        className="absolute inset-0 w-full h-full animate-hero-line opacity-40 md:opacity-100"
         viewBox="0 0 1440 900"
         fill="none"
         preserveAspectRatio="none"
@@ -354,22 +323,6 @@ export default function LandingPage() {
 
   const isLoggedIn = !isPending && !!session;
 
-  const { data: reviewsData = [] } = useQuery({
-    queryKey: ['reviews'],
-    queryFn: async () => {
-      const r = await fetch('/api/reviews');
-      const data = await r.json();
-      return Array.isArray(data) ? data as ReviewData[] : [];
-    },
-    staleTime: 10 * 60 * 1000,
-  });
-
-  const displayReviews = reviewsData.length > 0 ? reviewsData : [
-    { id: '1', name: 'Miguel S.', role: 'Trader desde 2019', initials: 'MS', text: 'Finalmente consigo ver tudo num só lugar. Tinha trades espalhadas por 4 exchanges e era um caos. O Converge mudou isso completamente.', rating: 5 },
-    { id: '2', name: 'Ana R.', role: 'Investidora de longo prazo', initials: 'AR', text: 'A parte dos impostos é espetacular. Em Portugal, saber exatamente que crypto está isenta poupa-me horas e dinheiro no contabilista.', rating: 5 },
-    { id: '3', name: 'Tiago F.', role: 'Day trader', initials: 'TF', text: 'O journal e o feed social são game changers. Registar as minhas decisões e ver o progresso ao longo do tempo melhorou imenso a minha disciplina.', rating: 5 },
-  ];
-
   return (
     <div className="min-h-screen bg-[#050505] text-white selection:bg-white/20">
       {/* Skip to content — accessibility */}
@@ -391,10 +344,9 @@ export default function LandingPage() {
             <span className="text-base font-semibold tracking-tight text-white font-brand">Converge</span>
           </Link>
           <div className="hidden md:flex items-center gap-8 text-[13px] text-white/50">
-            <a href="#features" className="hover:text-white transition-colors">Funcionalidades</a>
+            <a href="#features" className="hover:text-white transition-colors">Portfolio</a>
+            <a href="#metrics" className="hover:text-white transition-colors">Métricas</a>
             <a href="#security" className="hover:text-white transition-colors">Segurança</a>
-            <a href="#pricing" className="hover:text-white transition-colors">Planos</a>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
           </div>
                 <div className="flex items-center gap-3">
             {isLoggedIn ? (
@@ -427,16 +379,16 @@ export default function LandingPage() {
             className="flex items-center justify-center gap-3 mb-10"
             style={{ opacity: heroVisible ? 1 : 0, transition: 'opacity 0.8s ease 0.2s' }}
           >
-            <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
+            <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
             <div className="w-px h-4 bg-white/20" />
-            <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
+            <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
           </div>
 
           {/* Headline */}
           <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-light tracking-tight leading-[0.95]" style={{ fontFamily: 'var(--font-display), system-ui, sans-serif' }}>
-            Controla o teu
+            O teu portfolio.
             <br />
-            <span className="font-serif-display italic text-white/80">crypto portfolio</span>
+            <span className="font-serif-display italic text-white/80">O pulso do mercado.</span>
           </h1>
 
           <p
@@ -447,8 +399,8 @@ export default function LandingPage() {
               transition: 'opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s',
             }}
           >
-            Liga exchanges, acompanha preços em tempo real,
-            calcula impostos para Portugal e partilha o teu portfolio.
+            Junta todas as tuas exchanges num só portfolio e lê o mercado
+            com métricas de risco, on-chain e macro — calculadas por nós.
           </p>
 
           {/* Single CTA */}
@@ -470,7 +422,7 @@ export default function LandingPage() {
           </div>
 
           <p
-            className="mt-6 text-[11px] text-white/30 tracking-wide"
+            className="mt-6 text-[11px] text-white/55 tracking-wide"
             style={{ opacity: heroVisible ? 1 : 0, transition: 'opacity 0.8s ease 0.7s' }}
           >
             Gratuito · Sem cartão de crédito · 2 minutos
@@ -478,8 +430,8 @@ export default function LandingPage() {
 
           {/* Scroll indicator — animated */}
           <div className="mt-20 flex flex-col items-center gap-3 animate-scroll-bounce">
-            <p className="text-[10px] text-white/30 uppercase tracking-[0.3em]">Scroll</p>
-            <svg className="w-4 h-4 text-white/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="6 9 12 15 18 9" /></svg>
+            <p className="text-[10px] text-white/55 uppercase tracking-[0.3em]">Scroll</p>
+            <svg className="w-4 h-4 text-white/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="6 9 12 15 18 9" /></svg>
           </div>
         </div>
       </section>
@@ -488,10 +440,10 @@ export default function LandingPage() {
       <GlowLine />
       <section className="py-16 px-6">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          <AnimatedStat value="15+" label="Exchanges" />
+          <AnimatedStat value="7" label="Exchanges" />
           <AnimatedStat value="24/7" label="Auto Sync" />
           <AnimatedStat value="AES-256" label="Encriptação" />
-          <AnimatedStat value="0€" label="Para começar" />
+          <AnimatedStat value="60+" label="Métricas" />
         </div>
       </section>
       <GlowLine />
@@ -500,10 +452,10 @@ export default function LandingPage() {
       <section id="features" className="py-24 px-6">
         <div className="max-w-5xl mx-auto">
           <Reveal className="text-center mb-16">
-            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Funcionalidades</p>
+            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Portfolio</p>
             <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-              Tudo o que precisas,{' '}
-              <span className="font-serif-display italic text-white/80">num só lugar</span>
+              Todas as exchanges,{' '}
+              <span className="font-serif-display italic text-white/80">um só portfolio</span>
             </h2>
           </Reveal>
 
@@ -531,15 +483,15 @@ export default function LandingPage() {
                   <div className="w-12 h-12 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-6">
                     <IconChart />
                   </div>
-                  <h3 className="text-lg font-medium text-white mb-2">Preços em Tempo Real</h3>
+                  <h3 className="text-lg font-medium text-white mb-2">Portfolio agregado</h3>
                   <p className="text-sm text-white/55 leading-relaxed max-w-md">
-                    Ligação WebSocket à Binance para preços ao segundo. Sem refresh necessário. Acompanha o mercado em direto no teu dashboard.
+                    Saldos de todas as exchanges somados por ativo, com preços ao segundo, alocação, P&amp;L e o histórico do valor do portfolio.
                   </p>
                   <div className="mt-8 flex items-center gap-3">
                     {['BTC', 'ETH', 'SOL', 'ADA'].map(s => (
-                      <span key={s} className="text-[10px] px-2 py-1 border border-white/[0.08] text-white/40 uppercase tracking-wider">{s}</span>
+                      <span key={s} className="text-[10px] px-2 py-1 border border-white/[0.08] text-white/55 uppercase tracking-wider">{s}</span>
                     ))}
-                    <span className="text-[10px] text-white/25">+100</span>
+                    <span className="text-[10px] text-white/55">+100</span>
                   </div>
                 </div>
               </div>
@@ -556,7 +508,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-medium text-white">Multi-Exchange</h3>
-                    <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Binance, Coinbase, Kraken, Bybit, OKX, KuCoin e muitas mais.</p>
+                    <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Binance, Coinbase, Kraken, Bybit, OKX, KuCoin e MEXC.</p>
                   </div>
                 </div>
               </div>
@@ -584,10 +536,10 @@ export default function LandingPage() {
                 <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
                 <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
                 <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-4">
-                  <IconTax />
+                  <IconChart />
                 </div>
-                <h3 className="text-sm font-medium text-white">Impostos Portugal</h3>
-                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Crypto &gt;365 dias é isenta. Exporta CSV e PDF para o IRS.</p>
+                <h3 className="text-sm font-medium text-white">P&amp;L por ativo</h3>
+                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Custo médio, ganho realizado e por realizar, e todas as trades de cada moeda.</p>
               </div>
             </Reveal>
 
@@ -608,15 +560,10 @@ export default function LandingPage() {
                 <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
                 <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
                 <div className="w-10 h-10 flex items-center justify-center border border-white/10 bg-white/[0.03] text-white/70 group-hover:text-white transition-colors mb-4">
-                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
+                  <IconShield />
                 </div>
-                <h3 className="text-sm font-medium text-white">Social & Feed</h3>
-                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">Partilha trades verificáveis e sobe no leaderboard.</p>
+                <h3 className="text-sm font-medium text-white">Só leitura</h3>
+                <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">API keys read-only. Vemos saldos e trades, nunca mexemos nos teus fundos.</p>
               </div>
             </Reveal>
           </div>
@@ -643,8 +590,8 @@ export default function LandingPage() {
             <div className="grid md:grid-cols-3 gap-16 md:gap-8">
               {[
                 { num: '01', title: 'Cria a tua conta', desc: 'Registo gratuito em segundos. Apenas email e password. Sem burocracia.', delay: 0 },
-                { num: '02', title: 'Liga as tuas exchanges', desc: 'Adiciona API keys read-only. Encriptação AES-256. Suporte para 15+ plataformas.', delay: 0.1 },
-                { num: '03', title: 'Acompanha tudo', desc: 'Portfolio agregado, impostos automáticos, alertas de preço. Tudo num dashboard.', delay: 0.2 },
+                { num: '02', title: 'Liga as tuas exchanges', desc: 'Adiciona API keys read-only, encriptadas com AES-256. Binance, Coinbase, Kraken e mais.', delay: 0.1 },
+                { num: '03', title: 'Acompanha tudo', desc: 'Portfolio agregado e, ao lado, o risco e as métricas do mercado.', delay: 0.2 },
               ].map((step) => (
                 <Reveal key={step.num} delay={step.delay} className="text-center">
                   {/* Number circle */}
@@ -683,7 +630,6 @@ export default function LandingPage() {
                 { icon: <IconShield />, label: 'Encriptação AES-256-GCM', desc: 'As chaves nunca são guardadas em texto' },
                 { icon: <IconFingerprint />, label: '2FA Disponível', desc: 'Autenticação de dois fatores para a tua conta' },
                 { icon: <IconLink />, label: 'API Read-Only', desc: 'Sem permissões de trading ou transferência' },
-                { icon: <IconCode />, label: 'Open Source', desc: 'Código verificável e transparente' },
               ].map((item, i) => (
                 <Reveal key={item.label} delay={i * 0.08}>
                   <div className="flex items-start gap-4 p-4 border border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.03] transition-colors">
@@ -702,27 +648,41 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ──── QUOTE ──── */}
-      <GlowLine />
-      <section className="py-24 px-6">
-        <Reveal className="max-w-3xl mx-auto text-center">
-          <p className="text-xl md:text-2xl font-light text-white/60 leading-relaxed">
-            &ldquo;Não é um custo,{' '}
-            <span className="font-serif-display italic text-white/80">
-              é um atalho para teres controlo total
-            </span>{' '}
-            sobre o teu portfolio.&rdquo;
-          </p>
-          <div className="flex items-center justify-center gap-3 mt-8">
-            <div className="w-8 h-8 flex items-center justify-center">
-              <ConvergeLogo size={40} invert />
-            </div>
-            <div className="text-left">
-              <p className="text-sm text-white font-medium font-brand">Converge</p>
-              <p className="text-[10px] text-white/40">Crypto Portfolio Tracker</p>
-            </div>
+      {/* ──── METRICS ──── */}
+      <section id="metrics" className="py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+          <Reveal className="text-center mb-16">
+            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Métricas</p>
+            <h2 className="text-3xl md:text-4xl font-light tracking-tight">
+              Lê o mercado{' '}
+              <span className="font-serif-display italic text-white/80">antes de decidir</span>
+            </h2>
+            <p className="text-white/50 mt-4 max-w-xl mx-auto text-sm leading-relaxed">
+              Mais de 300 métricas de preço, on-chain, derivados, macro e fundamentais de ações, calculadas todos os dias a partir de dados públicos, e um risco de 0 a 1 para cada moeda. Ferramentas a seguir.
+            </p>
+          </Reveal>
+
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { title: 'Risco', desc: 'Risco 0–1 por moeda e um dashboard que junta indicadores de preço, on-chain e sociais.', tags: ['BTC', 'ETH', 'Alts'] },
+              { title: 'On-chain', desc: 'MVRV, MVRV-Z, NUPL, Puell, NVT, hash ribbons, fluxos de exchanges.', tags: ['MVRV', 'Puell', 'NVT'] },
+              { title: 'Macro', desc: 'Risco de recessão e de liquidez, inflação, emprego, juros, curva de rendimentos.', tags: ['Fed', 'CPI', 'M2'] },
+              { title: 'Ferramentas · em breve', desc: 'DCA dinâmico por risco, estratégias de saída, fronteira eficiente e backtests.', tags: ['DCA', 'MPT', 'Exit'] },
+            ].map((card, i) => (
+              <Reveal key={card.title} delay={i * 0.06}>
+                <div className="h-full p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500">
+                  <h3 className="text-sm font-medium text-white">{card.title}</h3>
+                  <p className="text-[13px] text-white/55 mt-1.5 leading-relaxed">{card.desc}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {card.tags.map((t) => (
+                      <span key={t} className="text-[10px] px-2 py-1 border border-white/[0.08] text-white/55 uppercase tracking-wider">{t}</span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </Reveal>
+        </div>
       </section>
 
       {/* ──── PRICING ──── */}
@@ -739,19 +699,16 @@ export default function LandingPage() {
           </p>
 
           <div className="mt-14 max-w-sm mx-auto border border-white/[0.08] bg-white/[0.02] p-10">
-            <p className="text-[10px] text-white/40 uppercase tracking-[0.2em]">Pessoal</p>
+            <p className="text-[10px] text-white/55 uppercase tracking-[0.2em]">Pessoal</p>
             <p className="text-5xl font-light mt-4 text-white font-serif-display">0€</p>
-            <p className="text-sm text-white/40 mt-1">para sempre</p>
+            <p className="text-sm text-white/55 mt-1">para sempre</p>
             <div className="mt-8 space-y-3 text-left">
               {[
                 'Exchanges ilimitadas',
                 'Portfolio em tempo real',
-                'Relatório de impostos PT',
-                'Alertas de preço',
-                'DCA Calculator',
-                'Feed social',
-                'Exportação CSV & PDF',
-                'Portfolio sharing',
+                'P&L e trades por ativo',
+                'Sync automático',
+                'Métricas de mercado e risco',
               ].map(f => (
                 <div key={f} className="flex items-center gap-3 text-[13px] text-white/60">
                   <div className="w-1 h-1 bg-white/50 shrink-0" />
@@ -766,49 +723,6 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      {/* ──── REVIEWS ──── */}
-      <GlowLine />
-      <section className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <Reveal className="text-center mb-16">
-            <p className="text-[11px] text-white/50 uppercase tracking-[0.2em] mb-4">Testemunhos</p>
-            <h2 className="text-3xl md:text-4xl font-light tracking-tight">
-              O que dizem os{' '}
-              <span className="font-serif-display italic text-white/80">utilizadores</span>
-            </h2>
-          </Reveal>
-
-          <div className="grid md:grid-cols-3 gap-3">
-            {displayReviews.map((review, i) => (
-              <Reveal key={review.id} delay={i * 0.08}>
-                <div className="group relative p-6 border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.15] transition-all duration-500 h-full overflow-hidden">
-                  <div className="absolute top-0 left-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-white/30 to-transparent" /><div className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-white/30 to-transparent" /></div>
-                  <div className="absolute bottom-0 right-0 w-12 h-12 opacity-0 group-hover:opacity-100 transition-opacity duration-700"><div className="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-white/30 to-transparent" /><div className="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-white/30 to-transparent" /></div>
-                  {/* Stars */}
-                  <div className="flex items-center gap-0.5 mb-4">
-                    {[1, 2, 3, 4, 5].map(s => (
-                      <svg key={s} className={`w-3.5 h-3.5 ${s <= review.rating ? 'text-white/50' : 'text-white/15'}`} viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-[13px] text-white/60 leading-relaxed mb-6">&ldquo;{review.text}&rdquo;</p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 flex items-center justify-center bg-white/[0.08] text-[10px] font-medium text-white/70">
-                      {review.initials}
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-white/80">{review.name}</p>
-                      <p className="text-[10px] text-white/40">{review.role}</p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ──── CTA ──── */}
       <GlowLine />
       <section className="py-24 px-6 relative overflow-hidden">
@@ -821,7 +735,7 @@ export default function LandingPage() {
             <span className="font-serif-display italic text-white/80">entre exchanges</span>
           </h2>
           <p className="text-white/50 mt-4 max-w-lg mx-auto text-sm">
-            Junta tudo no Converge. Vê o panorama completo do teu portfolio crypto.
+            Junta tudo no Converge: o teu portfolio completo e, ao lado, o que o mercado está a dizer.
           </p>
           <Link href={isLoggedIn ? '/dashboard' : '/sign-up'} className="inline-flex items-center gap-2 mt-10 px-8 py-3.5 bg-white text-[#050505] text-sm font-medium hover:bg-white/90 transition-colors">
             {isLoggedIn ? 'Dashboard' : 'Junta-te a nós'}
@@ -845,22 +759,21 @@ export default function LandingPage() {
 
             {/* Social — centered */}
             <div className="flex items-center justify-center gap-4">
-              <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
+              <a href="https://instagram.com/converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="Instagram"><IconInstagram /></a>
               <div className="w-px h-4 bg-white/15" />
-              <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
+              <a href="https://tiktok.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="TikTok"><IconTikTok /></a>
               <div className="w-px h-4 bg-white/15" />
-              <a href="https://youtube.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-white transition-colors" aria-label="YouTube"><IconYouTube /></a>
+              <a href="https://youtube.com/@converge.pt" target="_blank" rel="noopener noreferrer" className="text-white/55 hover:text-white transition-colors" aria-label="YouTube"><IconYouTube /></a>
             </div>
 
             {/* Links — centered */}
-            <div className="flex flex-wrap justify-center gap-6 text-[11px] text-white/35">
-              <Link href="/blog" className="hover:text-white/60 transition-colors">Blog</Link>
-              <Link href="/terms" className="hover:text-white/60 transition-colors">Termos de Serviço</Link>
-              <Link href="/privacy" className="hover:text-white/60 transition-colors">Política de Privacidade</Link>
+            <div className="flex flex-wrap justify-center gap-6 text-[11px] text-white/55">
+              <Link href="/terms" className="hover:text-white transition-colors">Termos de Serviço</Link>
+              <Link href="/privacy" className="hover:text-white transition-colors">Política de Privacidade</Link>
             </div>
 
             {/* Copyright */}
-            <p className="text-[10px] text-white/20 tracking-wider">
+            <p className="text-[10px] text-white/55 tracking-wider">
               &copy; 2026 Converge. Todos os direitos reservados.
             </p>
             </div>

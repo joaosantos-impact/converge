@@ -78,7 +78,7 @@ export default function SignInPage() {
 
           {/* Feature pills */}
           <div className="mt-10 flex flex-wrap gap-2 justify-center max-w-xs">
-            {['Multi-Exchange', 'Tempo Real', 'Impostos PT', 'Seguro'].map(tag => (
+            {['Multi-Exchange', 'Tempo Real', 'Métricas', 'Seguro'].map(tag => (
               <span key={tag} className="px-3 py-1 text-[10px] border border-white/[0.08] text-white/25 uppercase tracking-widest">
                 {tag}
               </span>

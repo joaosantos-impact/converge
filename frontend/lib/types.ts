@@ -80,14 +80,3 @@ export interface TradingStats {
   worstTrade: number;
   averageProfit: number;
 }
-
-export interface PriceAlertData {
-  id: string;
-  symbol: string;
-  condition: 'above' | 'below';
-  targetPrice: number;
-  currentPrice?: number;
-  isActive: boolean;
-  isTriggered: boolean;
-  exchange: string;
-}

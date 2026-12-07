@@ -1,5 +1,6 @@
 'use client';
 
+import { PageInfo } from '@/components/layout/page-info';
 import { Suspense, useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -18,8 +19,10 @@ import {
 } from '@/hooks/use-exchange-accounts';
 import { EXCHANGE_INTEGRATIONS, type Integration } from '@/lib/integrations';
 import { IntegrationIcon, hasIcon } from '@/components/IntegrationIcons';
-import { FadeIn } from '@/components/animations';
 import { toast } from 'sonner';
+import { runUndoable } from '@/lib/undo';
+import { useBackToClose } from '@/hooks/use-back-to-close';
+import { useIdempotentPost } from '@/lib/idempotency';
 import {
   Dialog,
   DialogContent,
@@ -27,16 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   Drawer,
   DrawerContent,
@@ -101,35 +94,14 @@ function IntegrationDetails({
   account,
   integration,
   onClose,
-  onDelete,
+  onRemove,
 }: {
   account: ExchangeAccount;
   integration: Integration;
   onClose: () => void;
-  onDelete: () => void;
+  onRemove: () => void;
 }) {
   const { data: details, isLoading } = useExchangeAccountDetails(account.id);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-
-  const handleDelete = async () => {
-    setDeleting(true);
-    try {
-      const res = await fetch(`/api/exchange-accounts?id=${account.id}`, { method: 'DELETE' });
-      if (res.ok) {
-        toast.success('Integração removida');
-        setDeleteConfirmOpen(false);
-        onDelete();
-      } else {
-        toast.error('Erro ao remover');
-      }
-    } catch {
-      toast.error('Erro ao remover');
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   const formatDate = (date: string | null) => {
     if (!date) return 'Nunca';
     return new Date(date).toLocaleString('pt-PT', {
@@ -157,8 +129,8 @@ function IntegrationDetails({
           <p className="text-xs text-muted-foreground">{integration.name}</p>
         </div>
         <div className="ml-auto">
-          <div className={`flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium ${account.isActive ? 'bg-emerald-500/10 text-emerald-600' : 'bg-muted text-muted-foreground'}`}>
-            <div className={`w-1.5 h-1.5 rounded-full ${account.isActive ? 'bg-emerald-500' : 'bg-muted-foreground'}`} />
+          <div className={`flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium ${account.isActive ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>
+            <div className={`w-1.5 h-1.5 rounded-full ${account.isActive ? 'bg-success' : 'bg-muted-foreground'}`} />
             {account.isActive ? 'Ativa' : 'Inativa'}
           </div>
         </div>
@@ -205,44 +177,12 @@ function IntegrationDetails({
         <Button variant="outline" onClick={onClose} className="flex-1">
           Fechar
         </Button>
-        <Button
-          variant="destructive"
-          onClick={() => setDeleteConfirmOpen(true)}
-          disabled={deleting}
-          className="px-4"
-        >
-          {deleting ? (
-            <div className="w-4 h-4 border-2 border-background/30 border-t-background animate-spin" />
-          ) : (
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />
-            </svg>
-          )}
+        <Button variant="destructive" onClick={onRemove} className="px-4" aria-label={`Remover ${account.name}`}>
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />
+          </svg>
+          Remover
         </Button>
-        <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Remover integração?</AlertDialogTitle>
-              <AlertDialogDescription>
-                A conta &quot;{account.name}&quot; ({integration.name}) será removida. Os saldos e histórico de trades associados deixarão de ser sincronizados. Esta ação não pode ser desfeita.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={(e) => { e.preventDefault(); handleDelete(); }}
-                disabled={deleting}
-              >
-                {deleting ? (
-                  <div className="w-4 h-4 border-2 border-background/30 border-t-background animate-spin" />
-                ) : (
-                  'Remover'
-                )}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </div>
     </div>
   );
@@ -251,6 +191,7 @@ function IntegrationDetails({
 /* ─── Add Integration Form ─── */
 function IntegrationForm({ integration, onSuccess, onCancel }: { integration: Integration; onSuccess: () => void; onCancel: () => void }) {
   const [creating, setCreating] = useState(false);
+  const post = useIdempotentPost();
   const [form, setForm] = useState({ name: '', apiKey: '', apiSecret: '', apiPassphrase: '', address: '' });
 
   const handleSubmit = async () => {
@@ -262,24 +203,18 @@ function IntegrationForm({ integration, onSuccess, onCancel }: { integration: In
 
     setCreating(true);
     try {
-      const response = await fetch('/api/exchange-accounts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name, exchange: integration.id,
-          apiKey: form.apiKey || form.address || 'wallet-address',
-          apiSecret: form.apiSecret || 'n/a',
-          apiPassphrase: form.apiPassphrase || undefined,
-          walletAddress: form.address || undefined,
-          integrationType: integration.type,
-        }),
+      const response = await post('/api/exchange-accounts', {
+        name: form.name, exchange: integration.id,
+        apiKey: form.apiKey || form.address || 'wallet-address',
+        apiSecret: form.apiSecret || 'n/a',
+        apiPassphrase: form.apiPassphrase || undefined,
       });
       if (response.ok) {
         toast.success(`${integration.name} adicionado com sucesso`);
         onSuccess();
       } else {
-        const data = await response.json();
-        toast.error(data.error || 'Erro ao adicionar');
+        const data = await response.json().catch(() => ({}));
+        toast.error(data.message || data.error || 'Erro ao adicionar');
       }
     } catch { toast.error('Erro ao adicionar'); }
     finally { setCreating(false); }
@@ -440,17 +375,36 @@ function IntegrationsPageContent() {
     setDialogMode(null);
   }, []);
 
+  // Back gesture closes the drawer/dialog instead of leaving the page.
+  useBackToClose(!!dialogMode, handleClose);
+
   const handleSuccess = useCallback(() => {
     handleClose();
     invalidateAccounts();
   }, [handleClose, invalidateAccounts]);
 
-  const handleDelete = useCallback(() => {
+  // Optimistic remove with undo: the account leaves the list at once and the DELETE is
+  // only sent when the undo toast closes.
+  const handleRemove = useCallback(() => {
+    const account = selectedAccount;
+    if (!account) return;
+    const key = ['exchange-accounts'];
+    const before = queryClient.getQueryData<ExchangeAccount[]>(key);
     handleClose();
-    invalidateAccounts();
-    queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-    queryClient.invalidateQueries({ queryKey: ['trades'] });
-  }, [handleClose, invalidateAccounts, queryClient]);
+    runUndoable({
+      message: `${account.name} removida`,
+      apply: () => queryClient.setQueryData<ExchangeAccount[]>(key, (xs = []) => xs.filter((a) => a.id !== account.id)),
+      revert: () => queryClient.setQueryData(key, before),
+      errorMessage: `Não foi possível remover ${account.name}`,
+      commit: async ({ keepalive }) => {
+        const res = await fetch(`/api/exchange-accounts?id=${account.id}`, { method: 'DELETE', credentials: 'include', keepalive });
+        if (!res.ok) throw new Error(String(res.status));
+        invalidateAccounts();
+        queryClient.invalidateQueries({ queryKey: ['portfolio'] });
+        queryClient.invalidateQueries({ queryKey: ['trades'] });
+      },
+    });
+  }, [selectedAccount, handleClose, invalidateAccounts, queryClient]);
 
   const filtered = EXCHANGE_INTEGRATIONS.filter((i) =>
     search ? i.name.toLowerCase().includes(search.toLowerCase()) : true
@@ -481,7 +435,7 @@ function IntegrationsPageContent() {
           account={selectedAccount}
           integration={selectedIntegration}
           onClose={handleClose}
-          onDelete={handleDelete}
+          onRemove={handleRemove}
         />
       );
     }
@@ -500,22 +454,9 @@ function IntegrationsPageContent() {
 
   return (
     <div className="space-y-6">
-      <FadeIn>
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-medium tracking-tight">Integrações</h1>
-            <p className="text-sm text-muted-foreground">Exchanges</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {connectedCount > 0 && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-muted">
-                <div className="w-1.5 h-1.5 bg-foreground" />
-                <span className="text-xs text-muted-foreground">{connectedCount} ligada{connectedCount !== 1 ? 's' : ''}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </FadeIn>
+      <PageInfo>
+        <p>Liga as tuas contas para importar saldos e transações. As chaves de API ficam cifradas e só precisam de permissão de leitura.</p>
+      </PageInfo>
 
       {/* Search */}
       <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
@@ -523,6 +464,14 @@ function IntegrationsPageContent() {
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <Input placeholder="Procurar..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
         </div>
+        {connectedCount > 0 && (
+          <div className="flex items-center gap-1.5 self-start whitespace-nowrap bg-muted px-2.5 py-1 sm:self-auto">
+            <div className="h-1.5 w-1.5 rounded-full bg-success" />
+            <span className="text-xs text-muted-foreground">
+              {connectedCount} ligada{connectedCount !== 1 ? 's' : ''}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Grid */}
@@ -540,7 +489,7 @@ function IntegrationsPageContent() {
                 onClick={() => handleSelect(integration)}
                 className="flex items-center gap-3 p-4 border border-border bg-card text-left transition-colors hover:bg-muted cursor-pointer group relative w-full"
               >
-                {isConnected && <div className="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full" />}
+                {isConnected && <div className="absolute top-2 right-2 w-2 h-2 bg-success rounded-full" aria-label="Ligada" />}
                 {hasIcon(integration.id) ? (
                   <div className="w-10 h-10 shrink-0"><IntegrationIcon id={integration.id} size={40} /></div>
                 ) : (

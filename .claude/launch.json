@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start:dev",
+        "--prefix",
+        "backend"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "api-local",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DATABASE_URL=postgresql://converge:converge@localhost:5434/converge",
+        "REDIS_URL=redis://localhost:6379",
+        "KAFKA_BROKERS=127.0.0.1:9092",
+        "PROCESS_ROLES=api",
+        "MARKET_DATA_CRON=false",
+        "npm",
+        "run",
+        "start:dev",
+        "--prefix",
+        "backend"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "frontend"
+      ],
+      "port": 3000
+    }
+  ]
+}

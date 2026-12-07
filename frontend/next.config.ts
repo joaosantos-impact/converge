@@ -33,7 +33,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' http://localhost:4000 https://api.binance.com wss://stream.binance.com https://*.neon.tech",
+      "connect-src 'self' http://localhost:4000 https://api.binance.com wss://stream.binance.com wss://stream.binance.com:9443 https://api.coingecko.com https://*.neon.tech",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -54,6 +54,10 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: '..',
+  },
+  experimental: {
+    // React <ViewTransition>: page changes cross-fade (see app/dashboard/layout.tsx).
+    viewTransition: true,
   },
   async headers() {
     return [

@@ -1,33 +1,21 @@
-import { Module, Controller, Get } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import * as path from 'path';
-import { PrismaModule } from './prisma/prisma.module';
-import { AuthModule } from './auth/auth.module';
-import { SyncModule } from './sync/sync.module';
-import { ExchangesCoreModule } from './exchanges/exchanges-core.module';
-import { ExchangesModule } from './exchanges/exchanges.module';
-import { PortfolioModule } from './portfolio/portfolio.module';
-import { TradesModule } from './trades/trades.module';
-import { AlertsModule } from './alerts/alerts.module';
-import { FeedModule } from './feed/feed.module';
-import { LeaderboardModule } from './leaderboard/leaderboard.module';
-import { FollowModule } from './follow/follow.module';
-import { BlogModule } from './blog/blog.module';
-import { AdminModule } from './admin/admin.module';
-import { ReviewsModule } from './reviews/reviews.module';
-import { PricesModule } from './prices/prices.module';
-import { TransfersModule } from './transfers/transfers.module';
-import { TaxesModule } from './taxes/taxes.module';
-
-@Controller('api')
-class HealthController {
-  @Get('health')
-  health() {
-    return { status: 'ok', timestamp: new Date().toISOString() };
-  }
-}
+import { PrismaModule } from './shared/database/prisma.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { SyncModule } from './modules/sync/sync.module';
+import { ExchangesCoreModule } from './modules/exchanges/exchanges-core.module';
+import { ExchangesModule } from './modules/exchanges/exchanges.module';
+import { PortfolioModule } from './modules/portfolio/portfolio.module';
+import { TradesModule } from './modules/trades/trades.module';
+import { PricesModule } from './modules/prices/prices.module';
+import { MarketDataModule } from './modules/market-data/market-data.module';
+import { MetricsModule } from './modules/metrics/metrics.module';
+import { MessagingModule } from './shared/messaging/messaging.module';
+import { RedisModule } from './shared/redis/redis.module';
+import { HealthController } from './shared/health/health.controller';
 
 @Module({
   imports: [
@@ -44,22 +32,17 @@ class HealthController {
       limit: 100,
     }]),
     PrismaModule,
+    RedisModule,
+    MessagingModule,
     AuthModule,
     ExchangesCoreModule,
     SyncModule.forRoot(),
     ExchangesModule,
     PortfolioModule,
     TradesModule,
-    AlertsModule,
-    FeedModule,
-    LeaderboardModule,
-    FollowModule,
-    BlogModule,
-    AdminModule,
-    ReviewsModule,
     PricesModule,
-    TransfersModule,
-    TaxesModule,
+    MarketDataModule,
+    MetricsModule,
   ],
   controllers: [HealthController],
 })

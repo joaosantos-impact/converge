@@ -5,6 +5,7 @@ import { signUp } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AUTH_INPUT, AUTH_LABEL, AUTH_BUTTON } from "./styles";
 import { Label } from "@/components/ui/label";
 import { SocialSignInButtons } from "./SocialSignInButtons";
 
@@ -118,7 +119,7 @@ export function SignUpForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-sm font-medium">Nome</Label>
+        <Label htmlFor="name" className={AUTH_LABEL}>Nome</Label>
         <Input
           id="name"
           type="text"
@@ -127,12 +128,12 @@ export function SignUpForm() {
           required
           placeholder="O teu nome"
           disabled={isLoading}
-          className="h-11 bg-secondary/50 border-border focus:border-ring"
+          className={AUTH_INPUT}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+        <Label htmlFor="email" className={AUTH_LABEL}>Email</Label>
         <Input
           id="email"
           type="email"
@@ -141,12 +142,12 @@ export function SignUpForm() {
           required
           placeholder="tu@exemplo.com"
           disabled={isLoading}
-          className="h-11 bg-secondary/50 border-border focus:border-ring"
+          className={AUTH_INPUT}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+        <Label htmlFor="password" className={AUTH_LABEL}>Password</Label>
         <Input
           id="password"
           type="password"
@@ -156,7 +157,7 @@ export function SignUpForm() {
           minLength={8}
           placeholder="Mín. 8 caracteres"
           disabled={isLoading}
-          className="h-11 bg-secondary/50 border-border focus:border-ring"
+          className={AUTH_INPUT}
         />
         {/* Password strength indicator */}
         {strength && (
@@ -166,12 +167,12 @@ export function SignUpForm() {
                 <div
                   key={i}
                   className={`h-1 flex-1 transition-colors ${
-                    i <= strength.score ? strength.color : 'bg-muted'
+                    i <= strength.score ? strength.color : 'bg-white/10'
                   }`}
                 />
               ))}
             </div>
-            <p className={`text-[11px] ${strength.score <= 1 ? 'text-red-500' : 'text-muted-foreground'}`}>
+            <p className={`text-[11px] ${strength.score <= 1 ? 'text-red-400' : 'text-white/45'}`}>
               {strength.label}
               {strength.score < 3 && ' — usa maiúsculas, números e símbolos'}
             </p>
@@ -180,7 +181,7 @@ export function SignUpForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="confirmPassword" className="text-sm font-medium">Confirmar Password</Label>
+        <Label htmlFor="confirmPassword" className={AUTH_LABEL}>Confirmar Password</Label>
         <Input
           id="confirmPassword"
           type="password"
@@ -189,7 +190,7 @@ export function SignUpForm() {
           required
           placeholder="Confirma a password"
           disabled={isLoading}
-          className={`h-11 bg-secondary/50 border-border focus:border-ring ${
+          className={`${AUTH_INPUT} ${
             !passwordsMatch ? 'border-red-500 focus:border-red-500' : ''
           }`}
         />
@@ -206,10 +207,10 @@ export function SignUpForm() {
 
       <Button 
         type="submit" 
-        className="w-full h-11 font-medium transition-all hover:opacity-90" 
+        className={AUTH_BUTTON} 
         disabled={isLoading}
       >
-        {isLoading ? <div className="w-4 h-4 border-2 border-background/30 border-t-background animate-spin" /> : 'Criar Conta'}
+        {isLoading ? <div className="w-4 h-4 border-2 border-black/30 border-t-black animate-spin" /> : 'Criar Conta'}
       </Button>
     </form>
   );

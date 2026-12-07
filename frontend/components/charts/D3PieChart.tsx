@@ -1,5 +1,6 @@
 'use client';
 
+import { MONEY_LOCALE } from '@/lib/format';
 import { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
 import { createD3Tooltip } from '@/lib/d3-tooltip';
@@ -28,7 +29,7 @@ export function D3PieChart({
   width = 280,
   height = 280,
   innerRadius = 0,
-  formatValue = (v) => v.toLocaleString(),
+  formatValue = (v) => v.toLocaleString(MONEY_LOCALE, { maximumFractionDigits: 0 }),
 }: D3PieChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -73,7 +74,7 @@ export function D3PieChart({
       .join('path')
       .attr('d', arc)
       .attr('fill', (d) => colorScale(d.data.label))
-      .attr('stroke', 'hsl(var(--background))')
+      .style('stroke', 'var(--card)')
       .attr('stroke-width', 1.5)
       .style('cursor', 'pointer')
       .on('mouseover', function (event, d) {

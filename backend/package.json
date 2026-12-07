@@ -8,13 +8,18 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
+    "ingest": "node dist/modules/market-data/infrastructure/cli/ingest.cli.js",
     "lint": "eslint \"{src,test}/**/*.ts\"",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/**/*.spec.js\"",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "start:worker": "node dist/worker.js",
+    "start:worker:dev": "nest start --watch --entryFile worker"
   },
   "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.11.1",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.0",
@@ -28,7 +33,9 @@
     "better-auth": "^1.4.18",
     "bullmq": "^5.67.3",
     "ccxt": "^4.5.36",
+    "compression": "^1.8.2",
     "dotenv": "^17.2.4",
+    "i18n-iso-countries": "^7.14.0",
     "ioredis": "^5.9.2",
     "pg": "^8.18.0",
     "reflect-metadata": "^0.2.0",
@@ -39,13 +46,14 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@types/bcryptjs": "^2.4.6",
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.16.0",
-    "prisma": "^7.3.0",
-    "typescript": "^5.7.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
-    "eslint": "^9.0.0"
+    "eslint": "^9.0.0",
+    "prisma": "^7.3.0",
+    "typescript": "^5.7.0"
   }
 }

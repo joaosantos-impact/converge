@@ -121,14 +121,12 @@ async function proxy(
       }
     }
 
-    // NextResponse expects BodyInit (e.g. Uint8Array), not Node Buffer
-    const bodyInit = resBody.length > 0 ? new Uint8Array(resBody) : null;
-    const status = statusCode === 304 ? 200 : statusCode;
-    return new NextResponse(bodyInit, {
-      status,
-      statusText: statusCode === 304 ? 'OK' : statusMessage,
-      headers: responseHeaders,
-    });
+    // NextResponse expects BodyInit (e.g. Uint8Array), not Node Buffer.
+    // A 304 must stay a 304 (it has no body): the browser then reuses its cached copy.
+    // Turning it into a 200 made the browser store an *empty* 200 for the cache lifetime,
+    // and pages failed with "Unexpected end of JSON input" when revisited.
+    const bodyInit = resBody.length > 0 && statusCode !== 304 ? new Uint8Array(resBody) : null;
+    return new NextResponse(bodyInit, { status: statusCode, statusText: statusMessage, headers: responseHeaders });
   } catch (err) {
     console.error('[API Proxy] Failed to reach backend:', backendUrl, err);
     return NextResponse.json(

@@ -132,7 +132,7 @@ function AddIntegrationContent() {
           </div>
         )}
         <div>
-          <h1 className="text-xl font-medium tracking-tight">{integration.name}</h1>
+          <h2 className="text-xl font-medium tracking-tight">{integration.name}</h2>
           <p className="text-sm text-muted-foreground">{integration.description}</p>
         </div>
       </div>
