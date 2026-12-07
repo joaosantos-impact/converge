@@ -36,11 +36,11 @@ async function dollarIndex(ctx: MetricContext): Promise<TS> {
 }
 
 export const LIQUIDITY_INPUTS: LiquidityInput[] = [
-  { id: 'DFF', label: 'Taxa dos fed funds', about: 'O juro que a Reserva Federal fixa para os empréstimos entre bancos. Mais alto torna o dinheiro mais caro em toda a economia.', read: monthlyMean('fred.DFF') },
-  { id: 'DGS2', label: 'Tesouro a 2 anos', about: 'Juro da dívida americana a 2 anos. Reflete onde o mercado espera que a Fed ponha os juros nos próximos anos.', read: monthlyMean('fred.DGS2') },
-  { id: 'DXY', label: 'Índice do dólar', about: 'O dólar face a um cabaz de moedas. Um dólar forte aperta quem se financia em dólares fora dos EUA e costuma pesar nos ativos de risco.', read: dollarIndex },
-  { id: 'WALCL', label: 'Balanço da Fed (−var. mensal)', about: 'Total de ativos da Reserva Federal. Quando encolhe (aperto quantitativo) retira dinheiro ao sistema; por isso entra com o sinal trocado.', read: negativeGrowth('fred.WALCL') },
-  { id: 'M2SL', label: 'M2 (−var. mensal)', about: 'Dinheiro em circulação e depósitos nos EUA. Quando cresce menos há menos liquidez; por isso entra com o sinal trocado.', read: negativeGrowth('fred.M2SL') },
+  { id: 'DFF', label: 'Taxa dos fed funds', about: 'O juro que o banco central americano (a Fed) define. Quando sobe, pedir dinheiro emprestado fica mais caro para toda a gente.', read: monthlyMean('fred.DFF') },
+  { id: 'DGS2', label: 'Tesouro a 2 anos', about: 'O juro que o Estado americano paga para pedir dinheiro a 2 anos. Mostra onde o mercado acha que a Fed vai pôr os juros.', read: monthlyMean('fred.DGS2') },
+  { id: 'DXY', label: 'Índice do dólar', about: 'O valor do dólar face às outras grandes moedas. Um dólar forte costuma ser mau para as ações e para as crypto.', read: dollarIndex },
+  { id: 'WALCL', label: 'Balanço da Fed (−var. mensal)', about: 'Quanto dinheiro a Fed tem posto no sistema financeiro. Quando o reduz, há menos dinheiro a circular; por isso uma descida conta como mais risco.', read: negativeGrowth('fred.WALCL') },
+  { id: 'M2SL', label: 'M2 (−var. mensal)', about: 'Todo o dinheiro em notas e depósitos nos EUA. Quando cresce pouco ou encolhe, há menos dinheiro para investir; por isso uma descida conta como mais risco.', read: negativeGrowth('fred.M2SL') },
 ];
 
 export interface LiquidityDashboard {

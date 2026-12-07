@@ -44,20 +44,20 @@ export const RECESSION_INDICATORS: Indicator[] = [
 
 /** One-sentence explanation of each indicator, shown in its tooltip. */
 const ABOUT: Record<string, string> = {
-  PAYEMS: 'Número de empregos fora da agricultura nos EUA. Cai quando as empresas despedem, o que costuma acontecer já dentro das recessões.',
-  UNRATE: 'Percentagem da população ativa sem emprego. Uma subida rápida em poucos meses antecedeu quase todas as recessões.',
-  ICSA: 'Novos pedidos de subsídio de desemprego por semana. É dos primeiros sinais de despedimentos.',
-  CCSA: 'Pessoas que continuam a receber subsídio de desemprego. Sobe quando quem perde o emprego demora a encontrar outro.',
-  AWHMAN: 'Horas semanais médias na indústria. As empresas cortam horas antes de cortar pessoas.',
-  GDPC1: 'Produto interno bruto descontada a inflação. A medida mais ampla da atividade, mas sai por trimestre e com atraso.',
-  W875RX1: 'Rendimento das famílias descontada a inflação, sem apoios do Estado. Um dos indicadores que o NBER usa para datar recessões.',
-  INDPRO: 'Produção das fábricas, minas e serviços públicos. Reage depressa a quebras na procura.',
-  CMRMTSPL: 'Vendas da indústria, grossistas e retalho, descontada a inflação. Também é usado pelo NBER para datar recessões.',
-  T10Y3M: 'Juro a 10 anos menos juro a 3 meses. Negativo (curva invertida) antecedeu as recessões desde os anos 60, com meses de avanço.',
-  T10Y2Y: 'Juro a 10 anos menos juro a 2 anos. Outra leitura da inversão da curva de juros.',
-  BAMLH0A0HYM2: 'Prémio que as empresas com rating abaixo de investimento pagam sobre o Tesouro.',
-  BAMLH0A3HYC: 'O mesmo prémio para as empresas com pior rating (CCC ou abaixo). É o primeiro a subir quando o crédito aperta.',
-  BAMLC0A0CM: 'Prémio que as empresas com rating de investimento pagam sobre o Tesouro.',
+  PAYEMS: 'Quantas pessoas têm emprego nos EUA (fora da agricultura). Quando começa a cair, as empresas estão a despedir.',
+  UNRATE: 'Percentagem de pessoas que procuram trabalho e não encontram. Quando sobe depressa em poucos meses, quase sempre veio uma recessão.',
+  ICSA: 'Quantas pessoas pedem subsídio de desemprego pela primeira vez, por semana. É dos primeiros sinais de despedimentos.',
+  CCSA: 'Quantas pessoas continuam a receber subsídio de desemprego. Sobe quando quem perde o emprego demora a encontrar outro.',
+  AWHMAN: 'Quantas horas por semana trabalham as pessoas nas fábricas. As empresas costumam cortar horas antes de despedir.',
+  GDPC1: 'O valor de tudo o que o país produz, sem o efeito da inflação. É a medida mais completa da economia, mas só sai de 3 em 3 meses e com atraso.',
+  W875RX1: 'Quanto as famílias ganham, sem a inflação e sem contar com apoios do Estado. Quando cai, as famílias gastam menos.',
+  INDPRO: 'Quanto produzem as fábricas, as minas e as empresas de energia. Reage depressa quando as encomendas caem.',
+  CMRMTSPL: 'Quanto vendem as fábricas, os grossistas e as lojas, sem a inflação. Mostra se as pessoas e as empresas estão a comprar menos.',
+  T10Y3M: 'Diferença entre o juro a 10 anos e o juro a 3 meses. Normalmente o de 10 anos é maior; quando fica abaixo, veio quase sempre uma recessão meses depois.',
+  T10Y2Y: 'Diferença entre o juro a 10 anos e o juro a 2 anos. O mesmo sinal que o anterior, medido de outra forma.',
+  BAMLH0A0HYM2: 'Quanto juro a mais pagam as empresas com mais risco face ao Estado americano. Sobe quando os investidores têm medo de que as empresas não paguem.',
+  BAMLH0A3HYC: 'O mesmo, mas só para as empresas com mais risco de todas. É o primeiro a subir quando o crédito fica difícil.',
+  BAMLC0A0CM: 'Quanto juro a mais pagam as empresas mais sólidas face ao Estado americano.',
 };
 
 export const RECESSION_CATEGORIES: { id: RecessionCategory; label: string; weight: number }[] = [

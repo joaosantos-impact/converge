@@ -9,31 +9,34 @@ type Category = RiskIndicator['category'];
 type CategoryMin = Record<Category, number>;
 type IndicatorRisk = { ind: RiskIndicator; risk: TS };
 
-/** What each indicator measures, in plain words (its tooltip; `method` says how it is turned into 0-1). */
-const ABOUT: Record<string, string> = {
-  'btc-risk': 'Onde está o preço do BTC entre a linha que passa pelos fundos de ciclo e a que passa pelos topos. Perto de 0 o preço está junto dos fundos históricos; perto de 1, junto dos topos.',
-  'btc-regression': 'Quanto o preço do BTC se afasta da tendência de longo prazo (uma reta em escala logarítmica desde 2009).',
-  'mcap-risk': 'O mesmo que o risco do preço, mas para a capitalização de todo o mercado crypto.',
-  'mcap-regression': 'Quanto a capitalização total se afasta da sua tendência de longo prazo.',
-  'cowen-corridor': 'Quanto o preço está acima ou abaixo da média das últimas 20 semanas. Muito acima costuma ser euforia; abaixo, pessimismo.',
-  'sma-200w': 'Preço a dividir pela média das últimas 200 semanas (cerca de 4 anos, um ciclo inteiro). Historicamente os fundos tocaram nessa média.',
-  'pi-cycle': 'Compara duas médias móveis do preço. Quando a mais rápida apanha a mais lenta, marcou quase todos os topos de ciclo.',
-  'running-roi': 'Quanto o preço subiu ou desceu face a há um ano.',
-  mvrv: 'Valor de mercado a dividir pelo valor realizado (cada moeda contada ao preço a que se moveu pela última vez). Acima de 1, quem tem BTC está em média a ganhar.',
-  'mvrv-z': 'O MVRV medido em desvios-padrão: quão invulgarmente longe está o preço do custo médio dos investidores.',
-  puell: 'Quanto os mineiros ganham por dia face à média do último ano. Alto quando o preço dispara; baixo quando minerar quase não compensa.',
-  fees: 'Quanto se paga em comissões para usar a rede. Sobe quando há muita procura para transacionar.',
-  mctc: 'Valor de mercado a dividir por tudo o que já foi pago aos mineiros. Mede quanto o mercado paga acima do custo de segurança da rede.',
-  nupl: 'Parte do valor de mercado que é lucro por realizar dos investidores.',
-  'fear-greed': 'Índice de sentimento do mercado crypto, de medo extremo (0) a ganância extrema (100).',
-  wikipedia: 'Visitas à página da Bitcoin na Wikipedia. Disparam quando o público em geral descobre o tema, perto dos topos.',
+/**
+ * Each indicator in plain words, for its tooltip: what it looks at, and what 0 and 1 mean.
+ * (`method` keeps the technical recipe.)
+ */
+const ABOUT: Record<string, { about: string; scale: string }> = {
+  'btc-risk': { about: 'Compara o preço do BTC com os preços dos fundos e dos topos dos ciclos anteriores.', scale: '0 = tão barato como nos fundos; 1 = tão caro como nos topos.' },
+  'btc-regression': { about: 'O BTC tem subido ao longo dos anos com uma tendência bastante regular. Isto mede se o preço está acima ou abaixo dessa tendência.', scale: '0 = muito abaixo da tendência; 1 = muito acima.' },
+  'mcap-risk': { about: 'O mesmo que o risco do preço, mas para o valor de todo o mercado crypto junto.', scale: '0 = tão barato como nos fundos; 1 = tão caro como nos topos.' },
+  'mcap-regression': { about: 'Se o valor de todo o mercado crypto está acima ou abaixo da sua tendência de longo prazo.', scale: '0 = muito abaixo da tendência; 1 = muito acima.' },
+  'cowen-corridor': { about: 'Quanto o preço está acima ou abaixo da média dos últimos 5 meses. Subidas muito rápidas costumam acabar em correção.', scale: '0 = bem abaixo da média; 1 = muito acima, como nos topos.' },
+  'sma-200w': { about: 'Compara o preço com a média dos últimos 4 anos (um ciclo inteiro). Nos fundos de ciclo o preço chegou sempre perto dessa média.', scale: '0 = junto da média de 4 anos; 1 = muito acima, como nos topos.' },
+  'pi-cycle': { about: 'Compara duas médias do preço, uma rápida e uma lenta. Quando a rápida alcança a lenta, foi quase sempre um topo de ciclo.', scale: '0 = médias muito afastadas; 1 = a rápida alcançou a lenta.' },
+  'running-roi': { about: 'Quanto o preço subiu ou desceu face a há um ano.', scale: '0 = a cair face a há um ano; 1 = a subir tanto como nos topos.' },
+  mvrv: { about: 'Compara o preço de hoje com o preço médio a que os investidores compraram. Mostra se, em média, estão a ganhar ou a perder.', scale: '0 = a maioria está a perder; 1 = lucros enormes, como nos topos.' },
+  'mvrv-z': { about: 'Igual ao MVRV, mas ajustado ao tamanho do mercado em cada altura, para comparar ciclos diferentes.', scale: '0 = preço perto do que os investidores pagaram; 1 = muito acima.' },
+  puell: { about: 'Quanto os mineiros ganham por dia face ao último ano. Quando ganham muito pouco, costuma ser um fundo; quando ganham muito, um topo.', scale: '0 = mineiros a ganhar muito pouco; 1 = a ganhar muito.' },
+  fees: { about: 'Quanto se paga para fazer transações na rede. Sobe quando muita gente quer usar a rede ao mesmo tempo.', scale: '0 = comissões baixas; 1 = tão altas como em 2017.' },
+  mctc: { about: 'Compara o valor do BTC com tudo o que já foi pago aos mineiros para proteger a rede.', scale: '0 = valor perto do que custou; 1 = muito acima, como nos topos.' },
+  nupl: { about: 'Que parte do valor do BTC é lucro que os investidores ainda não venderam.', scale: '0 = a maioria em perda; 1 = quase tudo é lucro.' },
+  'fear-greed': { about: 'Índice do sentimento do mercado crypto: medo ou ganância. Aqui usa-se a média dos últimos 3 meses.', scale: '0 = medo extremo; 1 = ganância extrema.' },
+  wikipedia: { about: 'Visitas à página da Bitcoin na Wikipedia. Disparam quando o público em geral começa a interessar-se, normalmente perto dos topos.', scale: '0 = pouco interesse; 1 = interesse muito acima do normal.' },
 };
 
 export interface RiskDashboard {
   asOf: number | null;
   summary: number | null;
   categories: { id: Category; label: string; value: number | null; min: number }[];
-  indicators: { id: string; title: string; category: Category; weight: number; about: string; method: string; value: number | null; asOf: number | null }[];
+  indicators: { id: string; title: string; category: Category; weight: number; about: string; scale: string; method: string; value: number | null; asOf: number | null }[];
   chart: TimeChart;
 }
 
@@ -80,7 +83,7 @@ function categorySummaries(categories: Record<Category, TS>, categoryMin: Catego
 
 function indicatorSummary({ ind, risk }: IndicatorRisk): RiskDashboard['indicators'][number] {
   const latest = last(risk);
-  return { id: ind.id, title: ind.title, category: ind.category, weight: ind.weight, about: ABOUT[ind.id] ?? '', method: ind.method, value: latest?.v ?? null, asOf: latest?.t ?? null };
+  return { id: ind.id, title: ind.title, category: ind.category, weight: ind.weight, about: ABOUT[ind.id]?.about ?? '', scale: ABOUT[ind.id]?.scale ?? '', method: ind.method, value: latest?.v ?? null, asOf: latest?.t ?? null };
 }
 
 /** BTC price on a log left axis and the risk 0–1 on the right, in one plot (categories start hidden). */
