@@ -3,8 +3,9 @@ import { ExchangeConnector } from '../../exchanges/application/exchange-connecto
 import type { AssetBalance, DelistedHandler, ExchangeSession, FetchedTrade } from '../../exchanges/application/ports/exchange-gateway';
 import type { StoredExchangeAccount } from '../../exchanges/domain/exchange-account';
 import { usdValue } from '../../exchanges/domain/usd-value';
-import { FALLBACK_BASE_ASSETS, historyStart } from '../domain/trade-history-start';
+import { FALLBACK_BASE_ASSETS, historyStart, scanPlan } from '../domain/trade-history-start';
 import { AccountRemovedError, AccountSyncRepository } from './ports/account-sync.repository';
+import { ScanLog } from './ports/scan-log';
 
 const MARKET_LOAD_ATTEMPTS = 3;
 const RETRY_STEP_MS = 2000;
@@ -21,6 +22,7 @@ export class AccountSyncService {
   constructor(
     private readonly data: AccountSyncRepository,
     private readonly connector: ExchangeConnector,
+    private readonly scans: ScanLog,
   ) {}
 
   async sync(account: StoredExchangeAccount): Promise<void> {
@@ -62,26 +64,31 @@ export class AccountSyncService {
   }
 
   private async syncTrades(session: ExchangeSession, account: StoredExchangeAccount, balances: AssetBalance[]): Promise<void> {
+    const startedAt = Date.now();
     const start = historyStart(account.exchange, await this.data.lastTradeAt(account.id));
-    const assets = await this.assetsToSync(session, account, balances);
-    if (start.firstSync) {
-      this.log.log(`First sync for ${account.name}: fetching trades for ${assets.length} assets since ${new Date(start.since).toISOString().slice(0, 10)} (${start.source})`);
-    }
+    const plan = scanPlan(start, await this.scans.lastFullScan(account.id), startedAt);
+    const assets = await this.assetsToSync(session, account, balances, plan.full);
+    if (plan.full) this.log.log(`Full scan for ${account.name}: ${assets.length} assets since ${new Date(plan.since).toISOString().slice(0, 10)} (${start.source})`);
     const onDelisted: DelistedHandler = (symbol, exchangeId, marketType) => void this.markDelisted(symbol, exchangeId, marketType);
     try {
-      const spot = await this.store(account, await session.trades(assets, start.since, 'spot', onDelisted));
-      const futures = await this.syncFutures(account, assets, start.since, onDelisted);
+      const spot = await this.store(account, await session.trades(assets, plan.since, 'spot', onDelisted));
+      const futures = await this.syncFutures(account, assets, plan.since, onDelisted);
       await this.data.markSynced(account.id, spot + futures);
+      if (plan.full) await this.scans.recordFullScan(account.id, startedAt);
     } catch (err) {
       this.log.error(`Error syncing trades for ${account.name}:`, err);
       await this.data.markSynced(account.id);
     }
   }
 
-  /** Assets held, already traded, and listed on the exchange, so no coin is left behind. */
-  private async assetsToSync(session: ExchangeSession, account: StoredExchangeAccount, balances: AssetBalance[]): Promise<string[]> {
+  /**
+   * Coins held and already traded; on a full scan also every coin listed on the exchange,
+   * so none is left behind. Exchanges have no "all my trades" call: each coin is one request.
+   */
+  private async assetsToSync(session: ExchangeSession, account: StoredExchangeAccount, balances: AssetBalance[], full: boolean): Promise<string[]> {
     const traded = await this.data.tradedAssets(account.id);
-    return [...new Set([...balances.map((b) => b.asset), ...traded, ...this.listedAssets(session, account.exchange)])];
+    const listed = full ? this.listedAssets(session, account.exchange) : [];
+    return [...new Set([...balances.map((b) => b.asset), ...traded, ...listed])];
   }
 
   private listedAssets(session: ExchangeSession, exchange: string): string[] {

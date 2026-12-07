@@ -1,180 +1,122 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { newIdempotencyKey, postIdempotent } from '@/lib/idempotency';
 
 /**
- * Auto-sync hook — lightweight client-side sync coordinator.
+ * Sync status for the whole dashboard. The heavy work runs on the server (an 8-hourly cron plus
+ * the "Sincronizar" button); this only shows whether a sync is running and starts one on demand.
  *
- * - The HEAVY sync work is done server-side by the cron job (/api/cron/sync)
- *   which runs every 8 hours and syncs all users automatically.
- *
- * - This hook shows sync status to the user (when server cron or manual sync is running)
- *   and exposes triggerSync() for the manual "Sincronizar" button.
- *
- * - No auto-trigger on tab visibility change or initial load — sync only via
- *   manual button, cron, or when adding a new integration.
+ * Every component shares one react-query entry, so however many use it there is a single request:
+ * every few seconds while a sync runs, once a minute otherwise, and none while the tab is hidden.
  */
 
-const STALE_RUNNING_MS = 10 * 60 * 1000; // 10 min — if "running" older than this, treat as not syncing
-const CHECK_INTERVAL_MS = 15 * 1000; // Check sync status every 15s (faster to detect cron/running sync)
-const POLL_FAST_MS = 2 * 1000; // When pollFast (e.g. just added integration), poll every 2s
-const POLL_FAST_DURATION_MS = 90 * 1000; // … for 90s so we pick up "running" quickly
+const STATUS_KEY = ['sync', 'status'] as const;
+const STALE_RUNNING_MS = 10 * 60 * 1000; // "running" older than this is a crashed sync
+const PENDING_MS = 60 * 1000; // after a click, show "syncing" until the server picks the job up
+const POLL_SYNCING_MS = 3 * 1000;
+const POLL_IDLE_MS = 60 * 1000;
 
-interface SyncState {
-  lastSyncAt: Date | null;
+interface SyncStatus {
+  lastSyncAt: number | null;
   syncing: boolean;
-  error: string | null;
-  /** When false, sync button should be disabled (e.g. cooldown). From GET /api/sync */
   canSync: boolean;
+  /** When the user last asked for a sync that the server has not started yet. */
+  pendingSince: number | null;
 }
 
-export function useAutoSync(options?: { pollFast?: boolean }) {
+interface SyncResponse {
+  canSync?: boolean;
+  lastSync?: { status?: string; startedAt?: string } | null;
+}
+
+function refreshPortfolio(queryClient: QueryClient) {
+  for (const key of ['portfolio', 'trades', 'exchange-accounts']) queryClient.invalidateQueries({ queryKey: [key] });
+}
+
+function toStatus(data: SyncResponse, prev: SyncStatus | undefined, now = Date.now()): SyncStatus {
+  const startedAt = data.lastSync?.startedAt ? Date.parse(data.lastSync.startedAt) : null;
+  const running = data.lastSync?.status === 'running' && startedAt !== null && now - startedAt < STALE_RUNNING_MS;
+  const pending = prev?.pendingSince ?? null;
+  const stillPending = pending !== null && now - pending < PENDING_MS && (startedAt === null || startedAt < pending);
+  return {
+    lastSyncAt: startedAt ?? prev?.lastSyncAt ?? null,
+    syncing: running || stillPending,
+    canSync: typeof data.canSync === 'boolean' ? data.canSync : (prev?.canSync ?? true),
+    pendingSince: stillPending ? pending : null,
+  };
+}
+
+async function fetchStatus(queryClient: QueryClient): Promise<SyncStatus> {
+  const prev = queryClient.getQueryData<SyncStatus>(STATUS_KEY);
+  const res = await fetch('/api/sync');
+  if (!res.ok) throw new Error(`Erro ${res.status}`);
+  const next = toStatus(await res.json(), prev);
+  // A sync just finished: the portfolio, trades and accounts have new data.
+  if (prev?.syncing && !next.syncing) refreshPortfolio(queryClient);
+  return next;
+}
+
+type TriggerResult = { ok: boolean; started?: boolean; error?: string };
+
+function useTriggerSync(status: SyncStatus | undefined, setError: (e: string | null) => void) {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<SyncState>({
-    lastSyncAt: null,
-    syncing: false,
-    error: null,
-    canSync: true, // assume true until first status fetch
-  });
-
-  const mountedRef = useRef(true);
-  const syncingRef = useRef(false);
-  const lastSyncRef = useRef<Date | null>(null);
-  const pollFastUntilRef = useRef<number>(0);
-
-  if (options?.pollFast && pollFastUntilRef.current <= Date.now()) {
-    pollFastUntilRef.current = Date.now() + POLL_FAST_DURATION_MS;
-  }
-
-  // Keep ref in sync with state so callbacks can read latest value
-  // without being in the dependency array
-  lastSyncRef.current = state.lastSyncAt;
-
-  // Check the latest sync status from the server
-  const checkStatus = useCallback(async () => {
+  const patch = useCallback(
+    (p: Partial<SyncStatus>) => queryClient.setQueryData<SyncStatus>(STATUS_KEY, (s) => ({ lastSyncAt: null, syncing: false, canSync: true, pendingSince: null, ...s, ...p })),
+    [queryClient],
+  );
+  return useCallback(async (): Promise<TriggerResult> => {
+    if (status?.syncing) return { ok: false, error: 'Sync já em curso' };
+    setError(null);
+    patch({ syncing: true, pendingSince: Date.now() });
     try {
-      const res = await fetch('/api/sync');
-      if (!res.ok || !mountedRef.current) return;
-      const data = await res.json();
-
-      const syncDate = data.lastSync?.startedAt ? new Date(data.lastSync.startedAt) : null;
-      const rawRunning = data.lastSync?.status === 'running';
-      const startedAt = data.lastSync?.startedAt ? new Date(data.lastSync.startedAt).getTime() : 0;
-      const isRunning = rawRunning && Date.now() - startedAt < STALE_RUNNING_MS;
-      setState((prev) => {
-        const wasSyncing = prev.syncing;
-        const next = {
-          ...prev,
-          lastSyncAt: syncDate ?? prev.lastSyncAt,
-          syncing: isRunning ?? prev.syncing,
-          canSync: typeof data.canSync === 'boolean' ? data.canSync : prev.canSync,
-        };
-        // When sync finished (was syncing, now not), refresh data if completed and allow another trigger
-        if (wasSyncing && !isRunning) {
-          if (data.lastSync?.status === 'completed') {
-            queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-            queryClient.invalidateQueries({ queryKey: ['trades'] });
-            queryClient.invalidateQueries({ queryKey: ['exchange-accounts'] });
-          }
-          syncingRef.current = false;
-        }
-        return next;
-      });
-    } catch {
-      // Silently fail — status check is non-critical
-    }
-  }, [queryClient]);
-
-  // Manual trigger — with Redis returns immediately (queued); without Redis returns "started" and sync runs in background
-  const triggerSync = useCallback(async (): Promise<{ ok: boolean; started?: boolean; error?: string }> => {
-    if (syncingRef.current) return { ok: false, error: 'Sync já em curso' };
-    syncingRef.current = true;
-    setState((prev) => ({ ...prev, syncing: true, error: null }));
-    let body: { status?: string; error?: string; message?: string } = {};
-    try {
-      // One key per click: if the request is retried after a dropped connection, the server
-      // answers with the first result instead of queueing a second sync.
+      // One key per click: a retried request gets the first answer instead of queueing a second sync.
       const res = await postIdempotent('/api/sync', undefined, newIdempotencyKey());
-      body = await res.json().catch(() => ({}));
-      if (!mountedRef.current) return { ok: false };
-      if (res.ok) {
-        const started = body?.status === 'started' || body?.status === 'queued';
-        if (started) {
-          // Sync runs in background; keep syncing true, polling will detect completion and invalidate
-          setTimeout(checkStatus, 2000);
-          return { ok: true, started: true };
-        }
-        setState((prev) => ({ ...prev, syncing: false, lastSyncAt: new Date(), canSync: false }));
-        queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-        queryClient.invalidateQueries({ queryKey: ['trades'] });
-        queryClient.invalidateQueries({ queryKey: ['exchange-accounts'] });
-        return { ok: true };
-      }
-      if (res.status === 429) {
-        setState((prev) => ({ ...prev, syncing: false, canSync: false }));
-        checkStatus();
-        return { ok: false, error: body?.error || 'Aguarda antes de sincronizar novamente' };
-      }
-      const errMsg = body?.message || body?.error || `Erro ${res.status}`;
-      setState((prev) => ({ ...prev, syncing: false, error: errMsg }));
-      return { ok: false, error: errMsg };
+      const body: { status?: string; error?: string; message?: string } = await res.json().catch(() => ({}));
+      if (res.ok && (body.status === 'started' || body.status === 'queued')) return { ok: true, started: true };
+      patch({ syncing: false, pendingSince: null, ...(res.ok ? { lastSyncAt: Date.now(), canSync: false } : {}), ...(res.status === 429 ? { canSync: false } : {}) });
+      if (res.ok) refreshPortfolio(queryClient);
+      if (res.ok) return { ok: true };
+      const error = res.status === 429 ? body.error || 'Aguarda antes de sincronizar novamente' : body.message || body.error || `Erro ${res.status}`;
+      if (res.status !== 429) setError(error);
+      return { ok: false, error };
     } catch (e) {
-      const errMsg = e instanceof Error ? e.message : 'Erro de rede';
-      if (mountedRef.current) {
-        setState((prev) => ({ ...prev, syncing: false, error: errMsg }));
-      }
-      return { ok: false, error: errMsg };
+      const error = e instanceof Error ? e.message : 'Erro de rede';
+      patch({ syncing: false, pendingSince: null });
+      setError(error);
+      return { ok: false, error };
     } finally {
-      // When sync runs in background (started/queued), keep syncingRef true until polling sees completion
-      const isBackground = body?.status === 'started' || body?.status === 'queued';
-      if (!isBackground) syncingRef.current = false;
+      queryClient.invalidateQueries({ queryKey: STATUS_KEY });
     }
-  }, [queryClient, checkStatus]);
+  }, [status?.syncing, patch, queryClient, setError]);
+}
 
-  // Setup: runs once on mount, stable dependencies
-  useEffect(() => {
-    mountedRef.current = true;
+export function useAutoSync() {
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const { data } = useQuery({
+    queryKey: STATUS_KEY,
+    queryFn: () => fetchStatus(queryClient),
+    staleTime: POLL_SYNCING_MS,
+    refetchInterval: (q) => (q.state.data?.syncing ? POLL_SYNCING_MS : POLL_IDLE_MS),
+    retry: false,
+  });
+  const triggerSync = useTriggerSync(data, setError);
+  return {
+    lastSyncAt: data?.lastSyncAt ? new Date(data.lastSyncAt) : null,
+    syncing: data?.syncing ?? false,
+    canSync: data?.canSync ?? true,
+    error,
+    triggerSync,
+  };
+}
 
-    // Check status immediately (important when just added integration so we show "syncing" soon)
-    checkStatus();
-    // After adding an integration, backend starts sync in background; extra check at 1.5s to catch "running" quickly
-    const fastCheck = pollFastUntilRef.current > Date.now() ? setTimeout(checkStatus, 1500) : null;
-
-    // When tab becomes visible, refresh status (no auto-sync)
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') checkStatus();
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    // Periodic status check — when pollFast (e.g. just added integration), poll every 2s for 90s then 15s
-    const intervalMs = pollFastUntilRef.current > Date.now() ? POLL_FAST_MS : CHECK_INTERVAL_MS;
-    const interval = setInterval(checkStatus, intervalMs);
-    let slowInterval: ReturnType<typeof setInterval> | null = null;
-    if (pollFastUntilRef.current > Date.now()) {
-      const switchTimer = setTimeout(() => {
-        clearInterval(interval);
-        slowInterval = setInterval(checkStatus, CHECK_INTERVAL_MS);
-      }, POLL_FAST_DURATION_MS);
-      return () => {
-        if (fastCheck) clearTimeout(fastCheck);
-        clearTimeout(switchTimer);
-        clearInterval(interval);
-        if (slowInterval) clearInterval(slowInterval);
-        mountedRef.current = false;
-        document.removeEventListener('visibilitychange', handleVisibility);
-      };
-    }
-
-    return () => {
-      if (fastCheck) clearTimeout(fastCheck);
-      mountedRef.current = false;
-      clearInterval(interval);
-      if (slowInterval) clearInterval(slowInterval);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, [checkStatus]);
-
-  return { ...state, triggerSync };
+/** Call after an action that starts a sync on the server (e.g. connecting an exchange). */
+export function useSyncStarted() {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    queryClient.setQueryData<SyncStatus>(STATUS_KEY, (s) => ({ lastSyncAt: null, canSync: true, ...s, syncing: true, pendingSince: Date.now() }));
+    queryClient.invalidateQueries({ queryKey: STATUS_KEY });
+  }, [queryClient]);
 }

@@ -5,7 +5,8 @@ import type { StoredExchangeAccount } from '../../../exchanges/domain/exchange-a
 import { AccountRemovedError, AccountSyncRepository, ValuedBalance } from '../../application/ports/account-sync.repository';
 
 const BALANCE_CHUNK = 15;
-const TRADE_CHUNK = 50;
+/** Trades per INSERT: one round trip per batch instead of one per trade. */
+const TRADE_BATCH = 1000;
 /** Postgres foreign-key violation, as Prisma reports it. */
 const FOREIGN_KEY_VIOLATION = 'P2003';
 
@@ -46,7 +47,7 @@ export class PrismaAccountSyncRepository extends AccountSyncRepository {
   }
 
   async addTrades(accountId: string, trades: FetchedTrade[]): Promise<void> {
-    await this.guard(accountId, () => inChunks(trades, TRADE_CHUNK, (t) => this.insertTrade(accountId, t)));
+    await this.guard(accountId, () => inBatches(trades, TRADE_BATCH, (batch) => this.insertTrades(accountId, batch)));
   }
 
   async markDelisted(exchange: string, symbol: string, marketType: string): Promise<void> {
@@ -79,15 +80,14 @@ export class PrismaAccountSyncRepository extends AccountSyncRepository {
     });
   }
 
-  private insertTrade(accountId: string, t: FetchedTrade) {
-    const key = { exchangeAccountId: accountId, exchangeTradeId: t.id, marketType: t.marketType };
-    return this.prisma.trade.upsert({
-      where: { exchangeAccountId_exchangeTradeId_marketType: key },
-      update: {},
-      create: {
-        ...key, symbol: t.symbol, side: t.side, type: t.type, price: t.price, amount: t.amount,
-        cost: t.cost, fee: t.fee, feeCurrency: t.feeCurrency, timestamp: t.timestamp,
-      },
+  /** Known trades (same account, exchange id and market) are skipped by the unique key. */
+  private insertTrades(accountId: string, trades: FetchedTrade[]) {
+    return this.prisma.trade.createMany({
+      skipDuplicates: true,
+      data: trades.map((t) => ({
+        exchangeAccountId: accountId, exchangeTradeId: t.id, marketType: t.marketType, symbol: t.symbol, side: t.side, type: t.type,
+        price: t.price, amount: t.amount, cost: t.cost, fee: t.fee, feeCurrency: t.feeCurrency, timestamp: t.timestamp,
+      })),
     });
   }
 
@@ -104,4 +104,8 @@ export class PrismaAccountSyncRepository extends AccountSyncRepository {
 
 async function inChunks<T>(items: T[], size: number, write: (item: T) => Promise<unknown>): Promise<void> {
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(write));
+}
+
+async function inBatches<T>(items: T[], size: number, write: (batch: T[]) => Promise<unknown>): Promise<void> {
+  for (let i = 0; i < items.length; i += size) await write(items.slice(i, i + size));
 }

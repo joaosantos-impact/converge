@@ -148,9 +148,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     () =>
       new QueryClient({
         defaultOptions: {
+          // No polling by default: each query that shows changing data sets its own refetchInterval.
           queries: {
             staleTime: 60 * 1000,
-            refetchInterval: 60 * 1000,
           },
         },
       })

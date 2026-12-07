@@ -1,5 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { DynamicModule, Module, Provider } from '@nestjs/common';
+import type Redis from 'ioredis';
+import { REDIS } from '../../shared/redis/redis.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from '../auth/auth.module';
 import { ExchangesCoreModule } from '../exchanges/exchanges-core.module';
@@ -8,6 +10,8 @@ import { AccountSyncRepository } from './application/ports/account-sync.reposito
 import { SnapshotRepository } from './application/ports/snapshot.repository';
 import { SyncLogRepository } from './application/ports/sync-log.repository';
 import { SyncQueue } from './application/ports/sync-queue';
+import { ScanLog } from './application/ports/scan-log';
+import { MemoryScanLog, RedisScanLog } from './infrastructure/scan-log/redis-scan-log';
 import { UserSyncService } from './application/user-sync.service';
 import { PrismaAccountSyncRepository } from './infrastructure/persistence/prisma-account-sync.repository';
 import { PrismaSnapshotRepository } from './infrastructure/persistence/prisma-snapshot.repository';
@@ -23,6 +27,7 @@ const CORE_PROVIDERS: Provider[] = [
   { provide: AccountSyncRepository, useClass: PrismaAccountSyncRepository },
   { provide: SyncLogRepository, useClass: PrismaSyncLogRepository },
   { provide: SnapshotRepository, useClass: PrismaSnapshotRepository },
+  { provide: ScanLog, useFactory: (redis: Redis | null) => (redis ? new RedisScanLog(redis) : new MemoryScanLog()), inject: [REDIS] },
   AccountSyncService,
   UserSyncService,
   SyncScheduler,

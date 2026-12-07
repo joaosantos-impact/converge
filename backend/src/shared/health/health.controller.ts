@@ -1,4 +1,5 @@
 import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type Redis from 'ioredis';
 import { parseRoles } from '../config/process-roles';
@@ -17,6 +18,7 @@ async function check(fn: () => Promise<string | undefined>): Promise<Check> {
 }
 
 /** Liveness (`/api/health`) and readiness with dependency checks (`/api/health/ready`). */
+@SkipThrottle()
 @Controller('api/health')
 export class HealthController {
   constructor(

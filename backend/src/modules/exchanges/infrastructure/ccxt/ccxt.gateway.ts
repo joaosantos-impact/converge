@@ -4,6 +4,7 @@ import type { ExchangeCredentials } from '../../domain/exchange-account';
 import { AssetBalance, ClientMarketType, DelistedHandler, ExchangeGateway, ExchangeSession, FetchedTrade, MarketType } from '../../application/ports/exchange-gateway';
 import { baseAssets, isBinance, symbolsFor } from './ccxt-markets';
 import { fetchTradesOf } from './ccxt-trade-history';
+import { loadSharedMarkets, shareThrottler, sharedTickers } from './ccxt-shared';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- CCXT clients are untyped */
 
@@ -24,20 +25,22 @@ export class CcxtGateway extends ExchangeGateway {
 function createClient(credentials: ExchangeCredentials, marketType: ClientMarketType): any {
   const ExchangeClass = (ccxt as any)[credentials.exchange];
   if (!ExchangeClass) throw new Error(`Exchange ${credentials.exchange} is not supported`);
-  return new ExchangeClass({
+  const client = new ExchangeClass({
     apiKey: credentials.apiKey,
     secret: credentials.apiSecret,
     password: credentials.apiPassphrase ?? undefined,
     enableRateLimit: true,
     options: { defaultType: marketType },
   });
+  shareThrottler(client);
+  return client;
 }
 
 class CcxtSession implements ExchangeSession {
   constructor(private readonly client: any) {}
 
   loadMarkets(): Promise<void> {
-    return this.client.loadMarkets();
+    return loadSharedMarkets(this.client);
   }
 
   async balances(): Promise<AssetBalance[]> {
@@ -50,7 +53,7 @@ class CcxtSession implements ExchangeSession {
   async lastPrices(): Promise<Map<string, number>> {
     const prices = new Map<string, number>();
     try {
-      const tickers = (await this.client.fetchTickers()) as Record<string, { last?: number }>;
+      const tickers = await sharedTickers(this.client);
       for (const [symbol, ticker] of Object.entries(tickers)) if (ticker.last && ticker.last > 0) prices.set(symbol, ticker.last);
     } catch (error) {
       log.error('Failed to fetch all tickers:', error);

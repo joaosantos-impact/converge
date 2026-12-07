@@ -35,3 +35,25 @@ export const FALLBACK_BASE_ASSETS = [
   'LINK', 'UNI', 'ATOM', 'LTC', 'ETC', 'XLM', 'ALGO', 'FIL', 'VET', 'ICP',
   'NEAR', 'APT', 'ARB', 'OP', 'INJ', 'SUI', 'SEI', 'TIA', 'IMX', 'STX',
 ];
+
+/**
+ * Every listed coin is scanned on the first sync and then once a week; in between only
+ * coins held or already traded. A coin bought and sold between two syncs is picked up by
+ * the next weekly scan, which starts where the previous one did.
+ */
+export const FULL_SCAN_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
+/** When the last full scan is unknown (store emptied), the weekly scan reaches this far back. */
+const UNKNOWN_SCAN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
+
+export interface ScanPlan {
+  /** Every listed coin, or only those held and traded. */
+  full: boolean;
+  since: number;
+}
+
+export function scanPlan(start: HistoryStart, lastFullScanAt: number | null, now = Date.now()): ScanPlan {
+  if (start.firstSync) return { full: true, since: start.since };
+  if (lastFullScanAt !== null && now - lastFullScanAt < FULL_SCAN_EVERY_MS) return { full: false, since: start.since };
+  const from = lastFullScanAt ?? now - UNKNOWN_SCAN_LOOKBACK_MS;
+  return { full: true, since: Math.min(start.since, from) };
+}

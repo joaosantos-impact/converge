@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useAutoSync } from '@/hooks/use-auto-sync';
+import { useAutoSync, useSyncStarted } from '@/hooks/use-auto-sync';
 import { useBackToClose } from '@/hooks/use-back-to-close';
 import { useExchangeAccounts, useInvalidateExchangeAccounts, type ExchangeAccount } from '@/hooks/use-exchange-accounts';
 import { EXCHANGE_INTEGRATIONS, getIntegrationById, type Integration } from '@/lib/integrations';
@@ -54,6 +54,7 @@ function Integrations() {
   const invalidate = useInvalidateExchangeAccounts();
   const queryClient = useQueryClient();
   const sync = useAutoSync();
+  const syncStarted = useSyncStarted();
   const [panel, setPanel] = usePanel();
   const close = useCallback(() => setPanel(null), [setPanel]);
   useBackToClose(!!panel, close);
@@ -131,7 +132,7 @@ function Integrations() {
         </ul>
       </section>
 
-      <PanelSheet panel={panel} onClose={close} existing={panel?.kind === 'connect' ? countBy.get(panel.integration.id) ?? 0 : 0} onConnected={() => (close(), invalidate())} onRemove={remove} />
+      <PanelSheet panel={panel} onClose={close} existing={panel?.kind === 'connect' ? countBy.get(panel.integration.id) ?? 0 : 0} onConnected={() => (close(), invalidate(), syncStarted())} onRemove={remove} />
     </div>
   );
 }

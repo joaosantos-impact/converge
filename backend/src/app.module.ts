@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import * as path from 'path';
 import { PrismaModule } from './shared/database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -16,6 +17,7 @@ import { MetricsModule } from './modules/metrics/metrics.module';
 import { MessagingModule } from './shared/messaging/messaging.module';
 import { RedisModule } from './shared/redis/redis.module';
 import { HealthController } from './shared/health/health.controller';
+import { requestTracker } from './shared/http/request-tracker';
 
 @Module({
   imports: [
@@ -27,10 +29,8 @@ import { HealthController } from './shared/health/health.controller';
       ],
     }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100,
-    }]),
+    // Per user (session) or per client IP; see requestTracker. Routes with heavier costs set their own @Throttle.
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 300 }], getTracker: requestTracker }),
     PrismaModule,
     RedisModule,
     MessagingModule,
@@ -45,5 +45,6 @@ import { HealthController } from './shared/health/health.controller';
     MetricsModule,
   ],
   controllers: [HealthController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

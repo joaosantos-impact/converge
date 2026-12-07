@@ -30,6 +30,8 @@ export function usePortfolio(params: PortfolioParams = {}) {
     queryKey: ['portfolio', params.page ?? 1, params.perPage ?? 20, params.search ?? ''],
     queryFn: () => fetchPortfolio(params),
     staleTime: 30 * 1000,
+    // Values move with prices (the server caches tickers for a minute); a sync refreshes it at once.
+    refetchInterval: 2 * 60 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: 2,
     refetchOnWindowFocus: 'always',

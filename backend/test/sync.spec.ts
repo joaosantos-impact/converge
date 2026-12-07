@@ -14,7 +14,8 @@ import type { SnapshotRepository } from '../src/modules/sync/application/ports/s
 import type { SyncLogRepository } from '../src/modules/sync/application/ports/sync-log.repository';
 import { redundantSnapshots } from '../src/modules/sync/domain/snapshot-thinning';
 import { cooldownLeft, cooldownMessage, isStale, SYNC_COOLDOWN_MS } from '../src/modules/sync/domain/sync-policy';
-import { historyStart } from '../src/modules/sync/domain/trade-history-start';
+import { FULL_SCAN_EVERY_MS, historyStart, scanPlan } from '../src/modules/sync/domain/trade-history-start';
+import { MemoryScanLog } from '../src/modules/sync/infrastructure/scan-log/redis-scan-log';
 
 describe('exchange domain', () => {
   it('maps connection errors to user messages', () => {
@@ -98,7 +99,7 @@ class FakeData {
   async activeAccounts() { return this.accounts; }
   async usersWithActiveAccounts() { return ['u']; }
   async replaceBalances(id: string, b: ValuedBalance[]) { if (this.removed.has(id)) throw new AccountRemovedError(id); this.balances.set(id, b); }
-  async lastTradeAt() { return null; }
+  async lastTradeAt(): Promise<Date | null> { return null; }
   async tradedAssets() { return ['OLD']; }
   async addTrades(_id: string, t: FetchedTrade[]) { this.trades.push(...t); }
   async markDelisted() {}
@@ -124,22 +125,38 @@ describe('account sync', () => {
   it('values balances, fetches spot and futures trades for every relevant asset', async () => {
     const data = new FakeData();
     const assetsSeen: string[][] = [];
-    await new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector({ assetsSeen })).sync(account('a1'));
+    await new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector({ assetsSeen }), new MemoryScanLog()).sync(account('a1'));
     assert.deepEqual(data.balances.get('a1')?.map((b) => [b.asset, b.usdValue]), [['BTC', 100], ['USDT', 50]]);
     assert.deepEqual(assetsSeen[0], ['BTC', 'USDT', 'OLD', 'ETH']);
     assert.deepEqual(data.trades.map((t) => t.marketType), ['spot', 'future']);
     assert.equal(data.synced.get('a1'), 2);
   });
 
+  it('between weekly scans, only fetches coins held or already traded', async () => {
+    const data = new FakeData();
+    data.lastTradeAt = async () => new Date(1_000);
+    const scans = new MemoryScanLog();
+    await scans.recordFullScan('a1', Date.now() - 60_000);
+    const assetsSeen: string[][] = [];
+    await new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector({ assetsSeen }), scans).sync(account('a1'));
+    assert.deepEqual(assetsSeen[0], ['BTC', 'USDT', 'OLD']);
+  });
+
+  it('records a full scan so the next syncs are light', async () => {
+    const scans = new MemoryScanLog();
+    await new AccountSyncService(new FakeData() as unknown as AccountSyncRepository, fakeConnector(), scans).sync(account('a1'));
+    assert.ok((await scans.lastFullScan('a1')) !== null);
+  });
+
   it('keeps spot trades when no futures market works', async () => {
     const data = new FakeData();
-    await new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector({ failFutures: true })).sync(account('a1'));
+    await new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector({ failFutures: true }), new MemoryScanLog()).sync(account('a1'));
     assert.equal(data.synced.get('a1'), 1);
   });
 
   it('stops quietly when the account is removed mid-sync', async () => {
     const data = new FakeData();
-    const service = new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector());
+    const service = new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector(), new MemoryScanLog());
     data.removed.add('a1');
     await service.sync(account('a1'));
     assert.equal(data.synced.has('a1'), false);
@@ -161,7 +178,7 @@ describe('user sync', () => {
       valueAt: async () => 100,
       create: async (_u: string, total: number, pnl: number, pct: number) => void events.push(`snapshot ${total} ${pnl} ${pct}`),
     } as unknown as SnapshotRepository;
-    const accountSync = new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector());
+    const accountSync = new AccountSyncService(data as unknown as AccountSyncRepository, fakeConnector(), new MemoryScanLog());
     return { events, service: new UserSyncService(data as unknown as AccountSyncRepository, accountSync, logs, snapshots) };
   }
 
@@ -178,5 +195,27 @@ describe('user sync', () => {
     const outcome = await service.sync('u');
     assert.deepEqual(outcome, { kind: 'done', synced: 2, failed: 0, totalValue: 150 });
     assert.deepEqual(events.slice(0, 2), ['snapshot 150 50 50', 'complete 2/0']);
+  });
+});
+
+describe('trade scan plan', () => {
+  const now = Date.UTC(2026, 11, 7);
+  const incremental = { since: now - 3_600_000, firstSync: false, source: 'last trade' as const };
+
+  it('scans every listed coin on the first sync', () => {
+    assert.deepEqual(scanPlan({ since: 0, firstSync: true, source: 'founding' }, null, now), { full: true, since: 0 });
+  });
+
+  it('only fetches held and traded coins within a week of the last full scan', () => {
+    assert.deepEqual(scanPlan(incremental, now - FULL_SCAN_EVERY_MS + 1, now), { full: false, since: incremental.since });
+  });
+
+  it('the weekly scan starts where the previous one did, so trades of coins bought and sold in between are found', () => {
+    const last = now - FULL_SCAN_EVERY_MS - 1;
+    assert.deepEqual(scanPlan(incremental, last, now), { full: true, since: last });
+  });
+
+  it('with no record of a full scan, looks back 30 days', () => {
+    assert.deepEqual(scanPlan(incremental, null, now), { full: true, since: now - 30 * 86_400_000 });
   });
 });
